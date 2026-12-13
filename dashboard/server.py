@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import json
 import os
+import socket
+import ssl
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -57,6 +59,7 @@ def run_az_json(args: list[str], timeout: int = 25) -> tuple[bool, Any, str]:
 
 
 def collect_live_status() -> dict[str, Any]:
+    t0 = time.perf_counter()
     state = load_state()
     rg = state["RESOURCE_GROUP"]
     now = datetime.now(timezone.utc).isoformat()
@@ -152,9 +155,12 @@ def collect_live_status() -> dict[str, Any]:
     dps_ok = str(dps.get("state", "")).lower() == "active" and dps_mi
     hub_ok = str(hub.get("state", "")).lower() == "active"
 
+    elapsed_ms = int((time.perf_counter() - t0) * 1000)
+
     return {
         "mode": "live",
         "timestampUtc": now,
+        "pollDurationMs": elapsed_ms,
         "resourceGroup": rg,
         "location": state["LOCATION"],
         "subscriptionName": (acct or {}).get("name", "Active Azure Subscription") if ok_acct else "Azure CLI not authenticated",
@@ -167,6 +173,11 @@ def collect_live_status() -> dict[str, Any]:
             "dpsManagedIdentity": dps_mi,
             "iotHubDisableLocalAuth": bool(hub.get("disableLocalAuth")),
             "syntheticDataOnly": True,
+        },
+        "endpoints": {
+            "iotHub": hub.get("hostName") or "",
+            "storage": f"{st.get('name')}.blob.core.windows.net" if st.get("name") else "",
+            "eventHubs": f"{eh.get('name')}.servicebus.windows.net" if eh.get("name") else "",
         },
         "nodes": {
             "synthetic-camera": {
@@ -310,6 +321,70 @@ def run_live_dps_test() -> dict[str, Any]:
     }
 
 
+def probe_tls_endpoint(label: str, host: str, category: str) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((host, 443), timeout=4.5) as raw_sock:
+            with ctx.wrap_socket(raw_sock, server_hostname=host) as tls_sock:
+                cipher = tls_sock.cipher()
+                version = tls_sock.version()
+        ms = int((time.perf_counter() - t0) * 1000)
+        return {
+            "label": label,
+            "host": host,
+            "port": 443,
+            "category": category,
+            "ok": True,
+            "latencyMs": ms,
+            "tlsVersion": version or "TLS",
+            "cipher": cipher[0] if cipher else "",
+            "error": "",
+        }
+    except Exception as exc:
+        ms = int((time.perf_counter() - t0) * 1000)
+        return {
+            "label": label,
+            "host": host,
+            "port": 443,
+            "category": category,
+            "ok": False,
+            "latencyMs": ms,
+            "tlsVersion": "",
+            "cipher": "",
+            "error": str(exc)[:140],
+        }
+
+
+def run_egress_probes() -> dict[str, Any]:
+    if _CACHE["data"] is None:
+        _CACHE["data"] = collect_live_status()
+        _CACHE["ts"] = time.time()
+    cached = _CACHE.get("data") or {}
+    eps = cached.get("endpoints") or {}
+    targets = [
+        ("Azure Resource Manager", "management.azure.com", "Control Plane"),
+        ("Microsoft Container Registry", "mcr.microsoft.com", "AIO Images"),
+        ("Arc K8s Data Plane (East US 2)", "eastus2.dp.kubernetesconfiguration.azure.com", "Azure Arc"),
+        ("DPS Global Endpoint", "global.azure-devices-provisioning.net", "DPS Fallback"),
+    ]
+    if eps.get("iotHub"):
+        targets.append(("Sandbox IoT Hub", eps["iotHub"], "DPS Fallback"))
+    if eps.get("storage"):
+        targets.append(("Sandbox Blob Storage", eps["storage"], "Cloud Ingest"))
+    if eps.get("eventHubs"):
+        targets.append(("Sandbox Event Hubs", eps["eventHubs"], "Cloud Ingest"))
+
+    with ThreadPoolExecutor(max_workers=len(targets)) as pool:
+        results = list(pool.map(lambda t: probe_tls_endpoint(*t), targets))
+
+    return {
+        "ok": all(r["ok"] for r in results),
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        "probes": results,
+    }
+
+
 _CACHE: dict[str, Any] = {"ts": 0.0, "data": None}
 
 
@@ -359,6 +434,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/api/logs":
             self._send_json(200, fetch_live_pod_logs())
+            return
+
+        if parsed.path == "/api/egress-check":
+            self._send_json(200, run_egress_probes())
             return
 
         self._send_json(404, {"error": "Not found"})
