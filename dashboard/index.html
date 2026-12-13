@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Azure Edge Camera Onboarding — Architecture &amp; Live Control Plane</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b11f4b'/%3E%3Cpath d='M16 7l-9 4.5L16 16l9-4.5L16 7zm-9 9.5L16 21l9-4.5M7 21.5L16 26l9-4.5' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Edge Camera Onboarding · Control Plane</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23242424'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script>
     (() => {
       const param = new URLSearchParams(window.location.search).get("scoutTheme");
@@ -70,15 +70,8 @@
     :root, html[data-theme="dark"] {
       --font-sans: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: Consolas, "Courier New", Courier, monospace;
-      --radius-sm: 6px;
-      --radius-md: 0.625rem;
-      --radius-lg: 16px;
-      --card-shadow: 0 0 2px color-mix(in srgb, var(--cp-text) 12%, transparent),
-                     0 1px 2px color-mix(in srgb, var(--cp-text) 14%, transparent);
-      --success-soft: color-mix(in srgb, var(--cp-success) 13%, transparent);
-      --warning-soft: color-mix(in srgb, var(--cp-warning) 15%, transparent);
-      --danger-soft: color-mix(in srgb, var(--cp-danger) 14%, transparent);
-      --link-soft: color-mix(in srgb, var(--cp-link) 12%, transparent);
+      --radius: 0.625rem;
+      --hairline: color-mix(in srgb, var(--cp-border) 82%, transparent);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -86,180 +79,301 @@
     html, body {
       margin: 0;
       padding: 0;
+      height: 100%;
       background: var(--cp-bg);
       color: var(--cp-text);
       font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 1.48;
+      font-size: 13.5px;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
     }
 
-    button, input {
+    button {
       font-family: inherit;
       font-size: inherit;
       color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
     }
 
-    /* ── Top Command Bar ─────────────────────────────────────────────── */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--cp-panel-strong);
+    code, pre, .mono { font-family: var(--font-mono); }
+
+    /* ── App Shell (Full-Bleed Workbench) ───────────────────────────── */
+    .shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--cp-surface);
+    }
+
+    /* ── Header: 48px Flat Chrome ───────────────────────────────────── */
+    .header {
+      height: 48px;
+      padding: 0 20px;
+      background: var(--cp-surface);
       border-bottom: 1px solid var(--cp-border);
-      backdrop-filter: blur(10px);
-    }
-
-    .topbar-inner {
-      max-width: 1480px;
-      margin: 0 auto;
-      padding: 9px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: nowrap;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
 
-    @media (max-width: 1120px) {
-      .topbar-inner { flex-wrap: wrap; }
-    }
-
-    .brand {
+    .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 24px;
       min-width: 0;
+      height: 100%;
     }
 
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-md);
-      background: var(--cp-accent);
-      color: var(--cp-accent-fg);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      margin: 0;
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 11.5px;
-      color: var(--cp-text-muted);
+    .crumb {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 2px;
-      font-family: var(--font-mono);
       white-space: nowrap;
+      font-size: 13.5px;
     }
 
-    .nav-tabs {
-      display: inline-flex;
-      background: var(--cp-surface-soft);
-      border: 1px solid var(--cp-border);
-      border-radius: var(--radius-md);
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .nav-tab {
-      border: 0;
-      background: transparent;
-      color: var(--cp-text-muted);
-      padding: 6px 11px;
-      border-radius: 7px;
-      font-size: 12.5px;
+    .crumb-app {
       font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s ease, color 0.15s ease;
-      white-space: nowrap;
+      letter-spacing: -0.01em;
     }
 
-    .nav-tab:hover { color: var(--cp-text); }
+    .crumb-sep { color: var(--cp-border-strong); }
 
-    .nav-tab.active {
-      background: var(--cp-surface);
-      color: var(--cp-text);
-      box-shadow: var(--card-shadow);
+    .crumb-env {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cp-text-muted);
     }
 
-    .nav-tab .tab-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: var(--cp-accent-soft);
-      color: var(--cp-accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .topbar-controls {
+    .tabs {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      align-items: stretch;
+      height: 100%;
+      gap: 4px;
     }
 
-    .live-pill {
+    .tab {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--cp-border);
-      background: var(--cp-surface);
-      font-size: 12px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--cp-text-muted);
+      transition: color 0.12s ease;
       white-space: nowrap;
     }
 
-    .live-pill.is-live {
-      border-color: color-mix(in srgb, var(--cp-success) 45%, var(--cp-border));
-      background: var(--success-soft);
-      color: var(--cp-success);
+    .tab:hover { color: var(--cp-text); }
+
+    .tab.active {
+      color: var(--cp-text);
+      font-weight: 600;
     }
 
-    .live-pill.is-snapshot {
-      border-color: color-mix(in srgb, var(--cp-warning) 50%, var(--cp-border));
-      background: var(--warning-soft);
-      color: var(--cp-warning);
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    .live-pill.is-live .pulse-dot::after {
+    .tab.active::after {
       content: "";
       position: absolute;
-      inset: -4px;
-      border-radius: 50%;
-      border: 2px solid currentColor;
-      opacity: 0;
-      animation: pulseRing 2.2s ease-out infinite;
+      left: 8px;
+      right: 8px;
+      bottom: -1px;
+      height: 2px;
+      background: var(--cp-accent);
     }
 
-    @keyframes pulseRing {
-      0% { transform: scale(0.6); opacity: 0.7; }
-      100% { transform: scale(1.7); opacity: 0; }
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cp-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--cp-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cp-text-muted);
+      flex-shrink: 0;
+    }
+    .dot.live { background: var(--cp-success); }
+    .dot.warn { background: var(--cp-warning); }
+    .dot.fail { background: var(--cp-danger); }
+
+    .hdr-action {
+      color: var(--cp-text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.12s ease, color 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hdr-action:hover:not(:disabled) {
+      background: var(--cp-surface-soft);
+      color: var(--cp-text);
+    }
+
+    .hdr-action:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ── Stage Bar: Minimal 36px Progress Strip ─────────────────────── */
+    .stagebar {
+      min-height: 36px;
+      padding: 0 20px;
+      background: var(--cp-bg-elevated);
+      border-bottom: 1px solid var(--cp-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      overflow-x: auto;
+    }
+
+    .stage-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    .stage-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px 8px 0;
+      margin-right: 12px;
+      font-size: 12px;
+      color: var(--cp-text-muted);
+      white-space: nowrap;
+      position: relative;
+      transition: color 0.12s ease;
+    }
+
+    .stage-step:hover { color: var(--cp-text); }
+
+    .stage-step .num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cp-text-soft);
+    }
+
+    .stage-step.done { color: var(--cp-text); }
+    .stage-step.done .num { color: var(--cp-success); font-weight: 700; }
+
+    .stage-step.current {
+      color: var(--cp-accent);
+      font-weight: 600;
+    }
+    .stage-step.current .num { color: var(--cp-accent); font-weight: 700; }
+
+    .stage-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--cp-text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-meta b {
+      color: var(--cp-text);
+      font-weight: 600;
+    }
+
+    /* ── Views ──────────────────────────────────────────────────────── */
+    .view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+    }
+    .view.active { display: flex; flex-direction: column; }
+
+    /* ── VIEW 1: TOPOLOGY WORKBENCH (Flush Split) ───────────────────── */
+    .topo-split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 368px;
+      min-height: calc(100vh - 84px);
+    }
+
+    @media (max-width: 1080px) {
+      .topo-split { grid-template-columns: 1fr; }
+    }
+
+    .topo-canvas-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--cp-bg-elevated);
+      min-width: 0;
+    }
+
+    .subbar {
+      height: 40px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .seg-btn {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--cp-text-muted);
+      padding: 4px 0;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .seg-btn:hover { color: var(--cp-text); }
+    .seg-btn.active {
+      color: var(--cp-text);
+      font-weight: 600;
+      border-bottom-color: var(--cp-accent);
+    }
+
+    .subbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .btn {
@@ -267,1687 +381,1143 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 6px 12px;
-      border-radius: var(--radius-md);
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 6px;
       border: 1px solid var(--cp-border);
       background: var(--cp-surface);
       color: var(--cp-text);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+      font-size: 12px;
+      font-weight: 500;
+      transition: border-color 0.12s ease, background 0.12s ease;
       white-space: nowrap;
     }
 
     .btn:hover:not(:disabled) {
       border-color: var(--cp-border-strong);
-      background: var(--cp-bg-elevated);
+      background: var(--cp-surface-soft);
     }
 
-    .btn:active:not(:disabled) { transform: translateY(0.5px); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn-primary {
+    .btn-accent {
       background: var(--cp-accent);
       border-color: var(--cp-accent);
       color: var(--cp-accent-fg);
+      font-weight: 600;
     }
 
-    .btn-primary:hover:not(:disabled) {
+    .btn-accent:hover:not(:disabled) {
       background: var(--cp-accent-hover);
       border-color: var(--cp-accent-hover);
     }
 
-    .btn-icon {
-      padding: 6px 8px;
-    }
-
-    /* ── Persistent Mini Milestone Ribbon ───────────────────────────── */
-    .ribbon {
-      background: var(--cp-bg-elevated);
-      border-bottom: 1px solid var(--cp-border);
-    }
-
-    .ribbon-inner {
-      max-width: 1480px;
-      margin: 0 auto;
-      padding: 8px 20px;
+    .schematic-stage {
+      flex: 1;
+      padding: 20px 24px 16px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      justify-content: center;
+      overflow: auto;
     }
 
-    .mini-stepper {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .mini-stepper::-webkit-scrollbar { display: none; }
-
-    .mini-step {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: transparent;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--cp-text-muted);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .mini-step:hover {
-      background: var(--cp-surface);
-      border-color: var(--cp-border);
-      color: var(--cp-text);
-    }
-
-    .mini-step .step-num {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 10.5px;
-      font-weight: 700;
-      background: var(--cp-surface-soft);
-      border: 1px solid var(--cp-border);
-      color: var(--cp-text-muted);
-    }
-
-    .mini-step.done { color: var(--cp-text); }
-    .mini-step.done .step-num {
-      background: var(--cp-success);
-      border-color: var(--cp-success);
-      color: var(--cp-accent-fg);
-    }
-
-    .mini-step.current {
-      background: var(--cp-accent-soft);
-      border-color: color-mix(in srgb, var(--cp-accent) 40%, transparent);
-      color: var(--cp-accent);
-    }
-    .mini-step.current .step-num {
-      background: var(--cp-accent);
-      border-color: var(--cp-accent);
-      color: var(--cp-accent-fg);
-    }
-
-    .step-sep {
-      width: 14px;
-      height: 1px;
-      background: var(--cp-border);
-      flex-shrink: 0;
-    }
-
-    .ribbon-kpis {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .kpi-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--cp-text-muted);
-    }
-
-    .kpi-chip strong {
-      color: var(--cp-text);
-      font-weight: 700;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .dot-healthy { background: var(--cp-success); }
-    .dot-degraded { background: var(--cp-warning); }
-    .dot-offline { background: var(--cp-danger); }
-
-    /* ── Main Container & Views ─────────────────────────────────────── */
-    .main {
-      max-width: 1480px;
-      margin: 0 auto;
-      padding: 18px 20px 36px;
-    }
-
-    .view { display: none; }
-    .view.active { display: block; animation: fadeIn 0.16s ease; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background: var(--cp-surface);
-      border: 1px solid var(--cp-border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--card-shadow);
-    }
-
-    .kicker {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--cp-text-muted);
-    }
-
-    /* ── View 1: Architecture Blueprint Split Layout ────────────────── */
-    .arch-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 372px;
-      gap: 16px;
-      align-items: start;
-    }
-
-    @media (max-width: 1160px) {
-      .arch-grid { grid-template-columns: 1fr; }
-    }
-
-    .canvas-card {
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .canvas-toolbar {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--cp-border);
-      background: var(--cp-bg-elevated);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .filter-pills {
-      display: inline-flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .filter-pill {
-      border: 1px solid var(--cp-border);
-      background: var(--cp-surface);
-      color: var(--cp-text-muted);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .filter-pill:hover {
-      color: var(--cp-text);
-      border-color: var(--cp-border-strong);
-    }
-
-    .filter-pill.active {
-      background: var(--cp-accent);
-      border-color: var(--cp-accent);
-      color: var(--cp-accent-fg);
-    }
-
-    .canvas-legend {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 11.5px;
-      color: var(--cp-text-muted);
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .legend-line {
-      width: 18px;
-      height: 2px;
-      border-radius: 2px;
-      background: var(--cp-success);
-    }
-    .legend-line.fallback {
-      background: var(--cp-link);
-    }
-
-    .svg-wrap {
-      position: relative;
-      background: var(--cp-bg-elevated);
-      padding: 8px;
-    }
-
-    .arch-svg {
+    .schematic-svg {
       width: 100%;
+      max-width: 1040px;
       height: auto;
       display: block;
       user-select: none;
     }
 
-    /* SVG interactive styles — strictly var(--cp-*) */
-    .svg-zone {
-      fill: var(--cp-surface);
-      stroke: var(--cp-border);
-      stroke-width: 1.25;
-      rx: 14;
-      transition: stroke 0.2s ease, opacity 0.2s ease;
+    /* SVG Schematic Styling — strict var(--cp-*) */
+    .sch-node {
+      cursor: pointer;
+      transition: opacity 0.18s ease;
     }
 
-    .svg-zone-soft {
-      fill: var(--cp-surface-soft);
+    .sch-node-rect {
+      fill: var(--cp-surface);
       stroke: var(--cp-border);
       stroke-width: 1;
-      stroke-dasharray: 5 4;
-      rx: 12;
-      transition: opacity 0.2s ease;
+      transition: stroke 0.14s ease, fill 0.14s ease;
     }
 
-    .svg-firewall {
-      fill: var(--cp-accent-soft);
-      stroke: var(--cp-accent);
-      stroke-width: 1.25;
-      stroke-dasharray: 6 4;
-      rx: 12;
-      transition: all 0.2s ease;
-    }
-
-    .svg-node {
-      cursor: pointer;
-      transition: opacity 0.2s ease, transform 0.15s ease;
-    }
-
-    .svg-node-bg {
-      fill: var(--cp-surface);
-      stroke: var(--cp-border);
-      stroke-width: 1.5;
-      rx: 12;
-      transition: stroke 0.15s ease, stroke-width 0.15s ease, fill 0.15s ease;
-    }
-
-    .svg-node:hover .svg-node-bg {
+    .sch-node:hover .sch-node-rect {
       stroke: var(--cp-border-strong);
+    }
+
+    .sch-node.selected .sch-node-rect {
+      stroke: var(--cp-accent);
+      stroke-width: 1.75;
+    }
+
+    .sch-node.dimmed,
+    .sch-wire.dimmed,
+    .sch-lane-label.dimmed {
+      opacity: 0.2;
+    }
+
+    .sch-wire-path {
+      fill: none;
+      stroke: var(--cp-border-strong);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
+
+    .sch-wire-path.primary { stroke: var(--cp-text-muted); }
+    .sch-wire-path.fallback { stroke: var(--cp-link); }
+
+    .sch-wire-label-bg {
       fill: var(--cp-bg-elevated);
     }
 
-    .svg-node.selected .svg-node-bg {
-      stroke: var(--cp-accent);
-      stroke-width: 2.25;
-      fill: var(--cp-surface);
-    }
-
-    .svg-node.dimmed, .svg-link-group.dimmed, .svg-lane.dimmed {
-      opacity: 0.22;
-    }
-
-    .svg-link {
-      fill: none;
-      stroke-width: 2.25;
-      stroke-linecap: round;
-      transition: stroke-width 0.2s ease, opacity 0.2s ease;
-    }
-
-    .svg-link.primary { stroke: var(--cp-success); }
-    .svg-link.fallback { stroke: var(--cp-link); }
-    .svg-link.local { stroke: var(--cp-text-muted); }
-    .svg-link.degraded { stroke: var(--cp-warning); }
-
-    .svg-link-flow {
-      fill: none;
-      stroke-width: 2.25;
-      stroke-dasharray: 6 8;
-      stroke-linecap: round;
-      animation: flowDash 1.3s linear infinite;
-    }
-
-    .svg-link-flow.primary { stroke: var(--cp-success); }
-    .svg-link-flow.fallback { stroke: var(--cp-link); }
-    .svg-link-flow.local { stroke: var(--cp-accent); }
-
-    @keyframes flowDash {
-      from { stroke-dashoffset: 28; }
-      to { stroke-dashoffset: 0; }
-    }
-
-    .svg-pill-bg {
-      fill: var(--cp-surface);
-      stroke: var(--cp-border);
-      stroke-width: 1;
-      rx: 9;
-    }
-
-    .svg-sec-overlay {
+    .sch-sec-tag {
       opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.18s ease;
     }
 
-    .arch-svg.mode-security .svg-sec-overlay {
+    .schematic-svg.show-security .sch-sec-tag {
       opacity: 1;
-      pointer-events: auto;
     }
 
-    .arch-svg.mode-security .svg-firewall {
-      stroke-width: 2.25;
-      stroke-dasharray: none;
-    }
-
-    .canvas-footer {
-      padding: 10px 16px;
+    /* Security Summary Strip (flush bottom of canvas) */
+    .sec-strip {
       border-top: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    @media (max-width: 900px) {
+      .sec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .sec-cell {
+      padding: 10px 14px;
+      border-right: 1px solid var(--cp-border);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12px;
+      flex-direction: column;
+      gap: 2px;
+      transition: background 0.15s ease;
+    }
+
+    .sec-cell:last-child { border-right: 0; }
+    .sec-strip.highlight .sec-cell { background: var(--cp-bg-elevated); }
+
+    .sec-cell-k {
+      font-size: 11px;
       color: var(--cp-text-muted);
     }
 
-    .canvas-footer-actions {
+    .sec-cell-v {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    /* ── Docked Inspector Panel (Right Rail) ────────────────────────── */
-    .inspector {
+    .sec-cell-v.ok { color: var(--cp-text); }
+    .sec-cell-v.ok::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cp-success);
+      flex-shrink: 0;
+    }
+    .sec-cell-v.warn { color: var(--cp-warning); }
+
+    /* ── Inspector Right Pane (Flush, Hairline-Separated) ───────────── */
+    .inspector-pane {
+      border-left: 1px solid var(--cp-border);
+      background: var(--cp-surface);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      min-width: 0;
     }
 
-    .inspector-card {
-      padding: 16px;
+    @media (max-width: 1080px) {
+      .inspector-pane { border-left: 0; border-top: 1px solid var(--cp-border); }
     }
 
-    .inspector-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 12px;
+    .insp-section {
+      padding: 16px 20px;
       border-bottom: 1px solid var(--cp-border);
     }
 
-    .inspector-title {
-      margin: 2px 0 0;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
+    .insp-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
     }
 
-    .status-badge {
+    .insp-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .insp-state {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .status-badge.healthy {
-      background: var(--success-soft);
+      gap: 6px;
       color: var(--cp-success);
+      white-space: nowrap;
     }
-    .status-badge.degraded {
-      background: var(--warning-soft);
-      color: var(--cp-warning);
-    }
-    .status-badge.offline {
-      background: var(--danger-soft);
-      color: var(--cp-danger);
-    }
+    .insp-state.degraded { color: var(--cp-warning); }
+    .insp-state.offline { color: var(--cp-danger); }
 
-    .inspector-desc {
-      margin: 12px 0;
-      font-size: 13px;
+    .insp-desc {
+      margin: 0;
+      font-size: 12.5px;
       color: var(--cp-text-muted);
+      line-height: 1.5;
     }
 
-    .swap-callout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 12px 0;
-    }
-
-    .swap-box {
-      padding: 9px 10px;
-      border-radius: var(--radius-md);
-      background: var(--cp-surface-soft);
-      border: 1px solid var(--cp-border);
-    }
-
-    .swap-box.day1 {
-      background: var(--cp-accent-soft);
-      border-color: color-mix(in srgb, var(--cp-accent) 30%, var(--cp-border));
-    }
-
-    .swap-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--cp-text-muted);
-      margin-bottom: 3px;
-    }
-
-    .swap-box.day1 .swap-label { color: var(--cp-accent); }
-
-    .swap-val {
-      font-size: 12px;
+    .section-label {
+      font-size: 11.5px;
       font-weight: 600;
-      color: var(--cp-text);
-      line-height: 1.35;
+      color: var(--cp-text-muted);
+      margin: 0 0 8px;
     }
 
-    .metric-list {
-      margin: 12px 0 0;
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      background: var(--cp-border);
-      border: 1px solid var(--cp-border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-    }
-
-    .metric-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      padding: 7px 10px;
-      background: var(--cp-surface);
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
       font-size: 12.5px;
     }
 
-    .metric-key {
-      color: var(--cp-text-muted);
-      flex-shrink: 0;
+    .kv-table tr {
+      border-bottom: 1px solid var(--hairline);
     }
 
-    .metric-val {
+    .kv-table tr:last-child { border-bottom: 0; }
+
+    .kv-table td {
+      padding: 6px 0;
+      vertical-align: top;
+    }
+
+    .kv-table td:first-child {
+      color: var(--cp-text-muted);
+      padding-right: 12px;
+      white-space: nowrap;
+    }
+
+    .kv-table td:last-child {
       font-family: var(--font-mono);
       font-size: 11.5px;
-      font-weight: 600;
       color: var(--cp-text);
       text-align: right;
-      word-break: break-all;
+      word-break: break-word;
     }
 
-    .cmd-block {
-      margin-top: 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--cp-border);
-      background: var(--cp-bg-elevated);
-      overflow: hidden;
+    .swap-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
     }
 
-    .cmd-head {
-      padding: 6px 10px;
-      border-bottom: 1px solid var(--cp-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .swap-table td {
+      padding: 6px 0;
+      vertical-align: top;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .swap-table tr:last-child td { border-bottom: 0; }
+    .swap-table td:first-child {
+      width: 82px;
+      font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 700;
       color: var(--cp-text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      padding-right: 10px;
     }
 
-    .cmd-code {
-      margin: 0;
-      padding: 9px 10px;
+    .code-box {
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 6px;
+      padding: 9px 11px;
       font-family: var(--font-mono);
       font-size: 11.5px;
-      line-height: 1.45;
+      line-height: 1.48;
       color: var(--cp-text);
       overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-all;
+      margin: 0;
     }
 
-    .next-card {
-      padding: 14px 16px;
-      border-left: 3px solid var(--cp-accent);
-    }
-
-    .next-card-head {
+    .code-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
-    .next-card h3 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .next-card p {
-      margin: 0 0 10px;
-      font-size: 12.5px;
-      color: var(--cp-text-muted);
-    }
-
-    /* ── View 2: Onboarding Roadmap ─────────────────────────────────── */
-    .roadmap-hero {
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-
-    .roadmap-hero h2 {
-      margin: 4px 0 4px;
-      font-size: 19px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .roadmap-hero p {
-      margin: 0;
-      color: var(--cp-text-muted);
-      font-size: 13px;
-      max-width: 680px;
-    }
-
-    .progress-summary {
-      min-width: 240px;
+    .insp-footer {
+      margin-top: auto;
+      padding: 14px 20px;
+      background: var(--cp-bg-elevated);
+      border-top: 1px solid var(--cp-border);
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .progress-nums {
-      display: flex;
-      justify-content: space-between;
+    .insp-footer-title {
       font-size: 12.5px;
       font-weight: 600;
-      font-variant-numeric: tabular-nums;
     }
 
-    .progress-track {
-      height: 8px;
-      border-radius: 999px;
-      background: var(--cp-surface-soft);
-      border: 1px solid var(--cp-border);
-      overflow: hidden;
+    .insp-footer-sub {
+      font-size: 12px;
+      color: var(--cp-text-muted);
     }
 
-    .progress-fill {
-      height: 100%;
-      background: var(--cp-accent);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-
-    .stage-rail {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 980px) {
-      .stage-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 600px) {
-      .stage-rail { grid-template-columns: 1fr; }
-    }
-
-    .stage-tile {
+    .text-link {
+      color: var(--cp-accent);
+      font-size: 12.5px;
+      font-weight: 600;
       text-align: left;
-      padding: 14px;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--cp-border);
-      background: var(--cp-surface);
-      box-shadow: var(--card-shadow);
-      cursor: pointer;
+      padding: 2px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .text-link:hover { text-decoration: underline; }
+
+    /* ── VIEW 2: RUNBOOK (Linear-Style Execution Sheet) ─────────────── */
+    .runbook-shell {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      transition: border-color 0.15s ease, transform 0.12s ease;
-      position: relative;
     }
 
-    .stage-tile:hover {
-      border-color: var(--cp-border-strong);
-      transform: translateY(-1px);
-    }
-
-    .stage-tile.active {
-      border-color: var(--cp-accent);
-      box-shadow: 0 0 0 1px var(--cp-accent), var(--card-shadow);
-    }
-
-    .stage-tile-top {
+    .runbook-nav {
+      padding: 0 20px;
+      border-bottom: 1px solid var(--cp-border);
+      background: var(--cp-surface);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 16px;
+      overflow-x: auto;
     }
 
-    .stage-tag {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+    .runbook-stage-tabs {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
     }
 
-    .stage-tag.done { background: var(--success-soft); color: var(--cp-success); }
-    .stage-tag.next { background: var(--cp-accent-soft); color: var(--cp-accent); }
-    .stage-tag.planned { background: var(--cp-surface-soft); color: var(--cp-text-muted); }
-
-    .stage-tile-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
+    .rb-tab {
+      position: relative;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--cp-text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .rb-tab:hover { color: var(--cp-text); }
+    .rb-tab.active {
+      color: var(--cp-text);
+      font-weight: 600;
+    }
+    .rb-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: -1px;
+      height: 2px;
+      background: var(--cp-accent);
     }
 
-    .stage-tile-meta {
+    .rb-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
       font-size: 11.5px;
       color: var(--cp-text-muted);
-      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
-    .stage-workspace {
+    .rb-bar {
+      width: 110px;
+      height: 4px;
+      background: var(--cp-surface-soft);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .rb-bar-fill {
+      height: 100%;
+      background: var(--cp-accent);
+      transition: width 0.2s ease;
+    }
+
+    .runbook-grid {
+      flex: 1;
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 16px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
     }
 
-    @media (max-width: 980px) {
-      .stage-workspace { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .runbook-grid { grid-template-columns: 1fr; }
     }
 
-    .checklist-card { padding: 18px 20px; }
-
-    .checklist-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--cp-border);
-      margin-bottom: 12px;
+    .rb-left {
+      padding: 22px 24px;
+      background: var(--cp-surface);
     }
 
-    .checklist-head h3 {
-      margin: 2px 0 4px;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .checklist-head p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--cp-text-muted);
-    }
-
-    .task-list {
+    .rb-right {
+      padding: 22px 24px;
+      background: var(--cp-bg-elevated);
+      border-left: 1px solid var(--cp-border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 22px;
     }
 
-    .task-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 11px;
-      padding: 11px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--cp-border);
-      background: var(--cp-bg-elevated);
+    @media (max-width: 960px) {
+      .rb-right { border-left: 0; border-top: 1px solid var(--cp-border); }
+    }
+
+    .rb-heading {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .rb-sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--cp-text-muted);
+      max-width: 68ch;
+    }
+
+    .task-table {
+      border-top: 1px solid var(--cp-border);
+    }
+
+    .task-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      padding: 12px 6px;
+      border-bottom: 1px solid var(--hairline);
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: background 0.1s ease;
     }
 
-    .task-item:hover {
-      border-color: var(--cp-border-strong);
-      background: var(--cp-surface);
-    }
+    .task-row:hover { background: var(--cp-bg-elevated); }
 
-    .task-item.checked {
-      background: var(--cp-surface);
-      opacity: 0.82;
-    }
-
-    .task-check {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
+    .chk {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
       border: 1.5px solid var(--cp-border-strong);
+      border-radius: 4px;
       display: grid;
       place-items: center;
-      flex-shrink: 0;
-      margin-top: 2px;
-      background: var(--cp-surface);
+      font-size: 11px;
+      font-weight: 700;
       color: var(--cp-accent-fg);
-      transition: all 0.15s ease;
+      background: var(--cp-surface);
     }
 
-    .task-item.checked .task-check {
+    .task-row.done .chk {
       background: var(--cp-success);
       border-color: var(--cp-success);
     }
 
-    .task-body { flex: 1; min-width: 0; }
-
-    .task-title {
+    .task-name {
       font-size: 13.5px;
-      font-weight: 600;
-      color: var(--cp-text);
+      font-weight: 500;
     }
 
-    .task-item.checked .task-title {
+    .task-row.done .task-name {
       text-decoration: line-through;
       color: var(--cp-text-muted);
     }
 
-    .task-detail {
+    .task-note {
       font-size: 12px;
       color: var(--cp-text-muted);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
-    .task-tags {
+    .task-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--cp-text-muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      border-top: 1px solid var(--cp-border);
+    }
+
+    .matrix-table th, .matrix-table td {
+      text-align: left;
+      padding: 8px 8px 8px 0;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: top;
+    }
+
+    .matrix-table th {
+      font-weight: 600;
+      color: var(--cp-text-muted);
+      font-size: 11.5px;
+    }
+
+    /* ── VIEW 3: TELEMETRY / DIAGNOSTICS CONSOLE ────────────────────── */
+    .diag-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .diag-bar {
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--cp-border);
+      background: var(--cp-surface);
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 6px;
+      justify-content: space-between;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
-    .micro-tag {
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 1px 7px;
-      border-radius: 999px;
-      border: 1px solid var(--cp-border);
-      background: var(--cp-surface);
-      color: var(--cp-text-muted);
-      font-family: var(--font-mono);
-    }
-
-    .decision-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    @media (max-width: 600px) {
-      .decision-grid { grid-template-columns: 1fr; }
-    }
-
-    .decision-option {
-      padding: 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--cp-border);
-      background: var(--cp-bg-elevated);
-    }
-
-    .decision-option.primary {
-      border-top: 3px solid var(--cp-success);
-    }
-    .decision-option.fallback {
-      border-top: 3px solid var(--cp-link);
-    }
-
-    .decision-option h4 {
-      margin: 0 0 6px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .decision-option ul {
-      margin: 0;
-      padding-left: 16px;
-      font-size: 12px;
-      color: var(--cp-text-muted);
+    .diag-bar-left {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    /* ── View 3: Live Connectivity & Diagnostics ────────────────────── */
-    .diag-actions {
+    .diag-split {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 900px) {
-      .diag-actions { grid-template-columns: 1fr; }
-    }
-
-    .action-card {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .action-card h3 {
-      margin: 4px 0 4px;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .action-card p {
-      margin: 0;
-      font-size: 12.5px;
-      color: var(--cp-text-muted);
-    }
-
-    .diag-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      gap: 16px;
-      align-items: start;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 1040px) {
-      .diag-grid { grid-template-columns: 1fr; }
-    }
-
-    .panel-head {
-      padding: 14px 16px;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
       border-bottom: 1px solid var(--cp-border);
+    }
+
+    @media (max-width: 1020px) {
+      .diag-split { grid-template-columns: 1fr; }
+    }
+
+    .diag-pane {
+      padding: 16px 20px;
+      background: var(--cp-surface);
+      min-width: 0;
+    }
+
+    .diag-pane.console-pane {
+      background: var(--cp-bg-elevated);
+      border-left: 1px solid var(--cp-border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 1020px) {
+      .diag-pane.console-pane { border-left: 0; border-top: 1px solid var(--cp-border); }
+    }
+
+    .pane-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 12px;
       gap: 10px;
     }
 
-    .panel-head h3 {
+    .pane-title {
       margin: 0;
-      font-size: 14.5px;
-      font-weight: 700;
-    }
-
-    .panel-body { padding: 14px 16px; }
-
-    .probe-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .probe-row {
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--cp-border);
-      background: var(--cp-bg-elevated);
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .probe-name {
       font-size: 13px;
       font-weight: 600;
     }
 
-    .probe-host {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--cp-text-muted);
-      overflow-wrap: anywhere;
+    .probe-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      border-top: 1px solid var(--cp-border);
     }
 
-    .latency-bar-wrap {
+    .probe-table th {
+      text-align: left;
+      padding: 7px 8px 7px 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cp-text-muted);
+      border-bottom: 1px solid var(--cp-border);
+    }
+
+    .probe-table td {
+      padding: 9px 8px 9px 0;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: middle;
+    }
+
+    .lat-cell {
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 130px;
     }
 
-    .latency-track {
+    .lat-track {
       flex: 1;
-      height: 6px;
-      border-radius: 999px;
+      height: 3px;
       background: var(--cp-surface-soft);
+      border-radius: 2px;
       overflow: hidden;
     }
 
-    .latency-fill {
+    .lat-fill {
       height: 100%;
-      border-radius: 999px;
       background: var(--cp-success);
     }
+    .lat-fill.slow { background: var(--cp-warning); }
+    .lat-fill.fail { background: var(--cp-danger); }
 
-    .latency-fill.slow { background: var(--cp-warning); }
-    .latency-fill.fail { background: var(--cp-danger); }
-
-    .latency-val {
+    .lat-num {
       font-family: var(--font-mono);
       font-size: 11.5px;
-      font-weight: 700;
       min-width: 48px;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
-    .terminal {
-      background: var(--cp-bg-elevated);
+    .console-out {
+      flex: 1;
+      margin: 0;
+      padding: 12px;
       border: 1px solid var(--cp-border);
-      border-radius: var(--radius-md);
+      border-radius: 6px;
+      background: var(--cp-surface);
       font-family: var(--font-mono);
       font-size: 11.5px;
-      line-height: 1.5;
-      padding: 12px;
+      line-height: 1.55;
       min-height: 290px;
-      max-height: 430px;
+      max-height: 380px;
       overflow: auto;
       white-space: pre-wrap;
       word-break: break-word;
-      color: var(--cp-text);
+    }
+
+    .audit-section {
+      padding: 16px 20px 28px;
+      background: var(--cp-surface);
     }
 
     .audit-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 12.5px;
+      border-top: 1px solid var(--cp-border);
     }
 
     .audit-table th {
       text-align: left;
-      padding: 9px 12px;
+      padding: 8px 12px 8px 0;
       font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-weight: 600;
       color: var(--cp-text-muted);
       border-bottom: 1px solid var(--cp-border);
-      background: var(--cp-bg-elevated);
     }
 
     .audit-table td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--cp-border);
-      vertical-align: middle;
+      padding: 9px 12px 9px 0;
+      border-bottom: 1px solid var(--hairline);
     }
 
-    .audit-table tr:last-child td { border-bottom: 0; }
+    .pass-txt {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--cp-success);
+    }
+
+    .warn-txt {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--cp-warning);
+    }
+
+    details.raw-json-wrap {
+      margin-top: 16px;
+      border-top: 1px solid var(--cp-border);
+      padding-top: 12px;
+    }
+
+    details.raw-json-wrap summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--cp-text-muted);
+    }
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       right: 20px;
       z-index: 60;
       background: var(--cp-text);
       color: var(--cp-surface);
-      padding: 9px 14px;
-      border-radius: var(--radius-md);
-      font-size: 12.5px;
-      font-weight: 600;
-      box-shadow: var(--cp-shadow);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(6px);
       pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
+      transition: opacity 0.14s ease, transform 0.14s ease;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .mono { font-family: var(--font-mono); }
-    .muted { color: var(--cp-text-muted); }
-
-    details.raw-drawer {
-      margin-top: 16px;
-    }
-    details.raw-drawer summary {
-      cursor: pointer;
-      padding: 12px 16px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--cp-text-muted);
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    details.raw-drawer[open] summary {
-      border-bottom: 1px solid var(--cp-border);
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
+  <div class="shell">
 
-  <!-- ── Top Command Bar ──────────────────────────────────────────── -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-            <path d="M2 17l10 5 10-5"/>
-            <path d="M2 12l10 5 10-5"/>
-          </svg>
+    <!-- ── Flat 48px Header ───────────────────────────────────────── -->
+    <header class="header">
+      <div class="header-left">
+        <div class="crumb">
+          <span class="crumb-app">Edge Camera Onboarding</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-env" id="env-rg">rg-edge-camera-demo</span>
+          <span class="crumb-env" id="env-loc">eastus2</span>
         </div>
-        <div>
-          <h1 class="brand-title">Azure Edge Camera Onboarding</h1>
-          <div class="brand-sub">
-            <span id="env-rg">rg-edge-camera-demo</span>
-            <span>·</span>
-            <span id="env-loc">eastus2</span>
-            <span>·</span>
-            <span id="env-poll">Snapshot ready</span>
-          </div>
-        </div>
+
+        <nav class="tabs" role="tablist">
+          <button class="tab active" data-view="topology" role="tab" aria-selected="true">Topology</button>
+          <button class="tab" data-view="runbook" role="tab" aria-selected="false">
+            Runbook <span class="tab-count" id="tab-rb-count">5/20</span>
+          </button>
+          <button class="tab" data-view="telemetry" role="tab" aria-selected="false">
+            Diagnostics <span class="tab-count" id="tab-sec-count">6/6</span>
+          </button>
+        </nav>
       </div>
 
-      <nav class="nav-tabs" role="tablist" aria-label="Control Plane Views">
-        <button class="nav-tab active" data-view="architecture" role="tab" aria-selected="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          Architecture Map
+      <div class="header-right">
+        <span class="live-indicator" id="live-status">
+          <span class="dot warn" id="live-dot"></span>
+          <span id="live-text">connecting</span>
+        </span>
+        <button class="hdr-action" id="btn-refresh">Refresh</button>
+        <button class="hdr-action" id="btn-theme" title="Switch light / dark theme" aria-label="Switch theme">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </button>
-        <button class="nav-tab" data-view="roadmap" role="tab" aria-selected="false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Onboarding Roadmap
-          <span class="tab-pill" id="tab-stage-pill">Stage 2 Next</span>
-        </button>
-        <button class="nav-tab" data-view="diagnostics" role="tab" aria-selected="false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          Live Diagnostics
-          <span class="tab-pill" id="tab-sec-pill">6/6 Pass</span>
-        </button>
-      </nav>
+      </div>
+    </header>
 
-      <div class="topbar-controls">
-        <div class="live-pill is-snapshot" id="live-pill" title="Connection status to local Azure CLI bridge">
-          <span class="pulse-dot"></span>
-          <span id="live-label">Connecting…</span>
-        </div>
-        <button class="btn" id="btn-refresh" title="Force refresh live Azure CLI telemetry">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          Refresh
-        </button>
-        <button class="btn btn-icon" id="btn-theme" title="Toggle light / dark theme" aria-label="Toggle theme">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-        </button>
+    <!-- ── Minimal 36px Stage Ribbon ──────────────────────────────── -->
+    <div class="stagebar">
+      <div class="stage-steps" id="stage-steps"></div>
+      <div class="stage-meta">
+        <span>nodes <b id="meta-nodes">6/6</b></span>
+        <span>controls <b id="meta-sec">6/6</b></span>
+        <span id="meta-poll">30s</span>
       </div>
     </div>
-  </header>
 
-  <!-- ── Persistent Mini Milestone Ribbon ─────────────────────────── -->
-  <div class="ribbon">
-    <div class="ribbon-inner">
-      <div class="mini-stepper" id="mini-stepper" aria-label="5-stage onboarding progress"></div>
-      <div class="ribbon-kpis">
-        <span class="kpi-chip"><span class="status-dot dot-healthy" id="kpi-nodes-dot"></span><strong id="kpi-nodes">6/6</strong> Nodes Healthy</span>
-        <span class="kpi-chip"><span class="status-dot dot-healthy" id="kpi-sec-dot"></span><strong id="kpi-sec">6/6</strong> Security Controls</span>
-        <span class="kpi-chip"><strong id="kpi-refresh-cd">30s</strong> auto-poll</span>
-      </div>
-    </div>
-  </div>
+    <!-- ════════ VIEW 1: TOPOLOGY ════════ -->
+    <section class="view active" id="view-topology">
+      <div class="topo-split">
 
-  <!-- ── Main Workspace ───────────────────────────────────────────── -->
-  <main class="main">
-
-    <!-- ════════ VIEW 1: ARCHITECTURE MAP ════════ -->
-    <section class="view active" id="view-architecture">
-      <div class="arch-grid">
-
-        <!-- Spatial SVG Architecture Blueprint -->
-        <div class="card canvas-card">
-          <div class="canvas-toolbar">
-            <div class="filter-pills" id="path-filters" role="group" aria-label="Architecture path filter">
-              <button class="filter-pill active" data-focus="all">All Paths</button>
-              <button class="filter-pill" data-focus="primary">Primary: Arc + AIO Media</button>
-              <button class="filter-pill" data-focus="fallback">Fallback: DPS + IoT Hub (443)</button>
-              <button class="filter-pill" data-focus="security">Security Overlay</button>
+        <div class="topo-canvas-pane">
+          <div class="subbar">
+            <div class="seg-group" id="focus-controls">
+              <button class="seg-btn active" data-focus="all">All paths</button>
+              <button class="seg-btn" data-focus="primary">Primary (Arc + AIO)</button>
+              <button class="seg-btn" data-focus="fallback">Fallback (DPS :443)</button>
+              <button class="seg-btn" data-focus="security">Security posture</button>
             </div>
-            <div class="canvas-legend">
-              <span class="legend-item"><span class="legend-line"></span>Primary Managed</span>
-              <span class="legend-item"><span class="legend-line fallback"></span>DPS Fallback (443)</span>
-              <span class="legend-item">Click any node to inspect</span>
+            <div class="subbar-actions">
+              <button class="btn" id="quick-probe">Probe :443</button>
+              <button class="btn" id="quick-logs">Edge Logs</button>
+              <button class="btn btn-accent" id="quick-dps">Test DPS :443</button>
             </div>
           </div>
 
-          <div class="svg-wrap">
-            <svg id="arch-svg" class="arch-svg" viewBox="0 0 1120 560" role="img" aria-label="Interactive Azure Edge Camera Architecture Blueprint">
+          <div class="schematic-stage">
+            <svg id="schematic-svg" class="schematic-svg" viewBox="0 0 1040 470" role="img" aria-label="Edge Camera Onboarding Network Schematic">
               <defs>
-                <pattern id="dotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
-                  <circle cx="1.5" cy="1.5" r="1" fill="var(--cp-border)" opacity="0.65" />
-                </pattern>
-                <marker id="arrow-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--cp-success)" />
+                <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 2 L 8.5 5 L 1 8 z" fill="var(--cp-text-muted)" />
                 </marker>
-                <marker id="arrow-fallback" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--cp-link)" />
-                </marker>
-                <marker id="arrow-local" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--cp-accent)" />
+                <marker id="arr-link" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 2 L 8.5 5 L 1 8 z" fill="var(--cp-link)" />
                 </marker>
               </defs>
 
-              <!-- Architectural dot grid -->
-              <rect x="0" y="0" width="1120" height="560" rx="12" fill="url(#dotGrid)" />
+              <!-- Architectural Column Headers (hairlines, zero nested boxes) -->
+              <text x="20" y="24" font-size="11.5" font-weight="600" fill="var(--cp-text)">01  Edge Site · Private LAN</text>
+              <text x="488" y="24" text-anchor="end" font-size="11" font-family="Consolas, monospace" fill="var(--cp-text-muted)">no public IP · 0 inbound</text>
+              <line x1="20" y1="34" x2="488" y2="34" stroke="var(--cp-border)" stroke-width="1" />
 
-              <!-- ZONE A: EDGE SITE / PRIVATE LAN -->
-              <g id="zone-edge">
-                <rect class="svg-zone" x="16" y="18" width="504" height="524" />
-                <text x="34" y="44" font-size="11" font-weight="700" letter-spacing="0.08em" fill="var(--cp-text-muted)">EDGE SITE · PRIVATE LAN</text>
-                <rect x="372" y="29" width="130" height="22" rx="11" fill="var(--cp-surface-soft)" stroke="var(--cp-border)" />
-                <text x="437" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--cp-text-muted)">ZERO PUBLIC IP</text>
+              <!-- Zero-Trust Egress Boundary Line -->
+              <line x1="534" y1="14" x2="534" y2="454" stroke="var(--cp-border-strong)" stroke-width="1" stroke-dasharray="4 4" />
+              <rect x="496" y="428" width="76" height="20" fill="var(--cp-bg-elevated)" />
+              <text x="534" y="442" text-anchor="middle" font-size="10.5" font-family="Consolas, monospace" font-weight="600" fill="var(--cp-accent)">egress :443</text>
 
-                <!-- Local Edge Runtime Footer -->
-                <rect x="36" y="468" width="464" height="54" rx="10" fill="var(--cp-surface-soft)" stroke="var(--cp-border)" stroke-dasharray="4 3" />
-                <text x="52" y="490" font-size="11.5" font-weight="700" fill="var(--cp-text)">Day-1 Hardware Swap Boundary</text>
-                <text x="52" y="508" font-size="10.5" fill="var(--cp-text-muted)">Sandbox: Private VM + MediaMTX  →  Day 1: Physical IPC + Local RTSP Cam</text>
+              <!-- Cloud Column Header -->
+              <text x="580" y="24" font-size="11.5" font-weight="600" fill="var(--cp-text)">02  Azure Cloud · eastus2</text>
+              <text id="svg-rg-text" x="1020" y="24" text-anchor="end" font-size="11" font-family="Consolas, monospace" fill="var(--cp-text-muted)">rg-edge-camera-demo</text>
+              <line x1="580" y1="34" x2="1020" y2="34" stroke="var(--cp-border)" stroke-width="1" />
+
+              <!-- Quiet Swimlane Dividers in Cloud -->
+              <text class="sch-lane-label" data-lane="primary" x="580" y="64" font-size="11" font-family="Consolas, monospace" fill="var(--cp-text-muted)">Primary · Managed Arc + AIO</text>
+              <line class="sch-lane-label" data-lane="fallback" x1="580" y1="254" x2="1020" y2="254" stroke="var(--cp-border)" stroke-width="1" />
+              <text class="sch-lane-label" data-lane="fallback" x="580" y="280" font-size="11" font-family="Consolas, monospace" fill="var(--cp-link)">Fallback · Zero-Touch DPS over TCP 443</text>
+
+              <!-- ── ORTHOGONAL SCHEMATIC WIRES ── -->
+
+              <!-- Camera -> AIO Media -->
+              <g class="sch-wire" data-path="primary">
+                <path class="sch-wire-path primary" d="M 216 116 L 238 116 Q 246 116 246 124 L 246 148 Q 246 156 254 156 L 270 156" marker-end="url(#arr-muted)" />
+                <rect class="sch-wire-label-bg" x="218" y="96" width="58" height="16" />
+                <text x="247" y="108" text-anchor="middle" font-size="10" font-family="Consolas, monospace" fill="var(--cp-text-muted)">rtsp :8554</text>
               </g>
 
-              <!-- ZONE B: ZERO-TRUST EGRESS BOUNDARY -->
-              <g id="zone-firewall">
-                <rect class="svg-firewall" x="538" y="18" width="74" height="524" />
-                <!-- Shield icon -->
-                <g transform="translate(563, 38)" stroke="var(--cp-accent)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                  <polyline points="9 12 11 14 15 10"/>
-                </g>
-                <text x="575" y="256" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="var(--cp-accent)">OUTBOUND</text>
-                <text x="575" y="274" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Consolas, monospace" fill="var(--cp-accent)">TCP 443</text>
-                <text x="575" y="290" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="var(--cp-accent)">ONLY</text>
-                <rect x="546" y="494" width="58" height="26" rx="8" fill="var(--cp-surface)" stroke="var(--cp-accent)" stroke-width="1" />
-                <text x="575" y="511" text-anchor="middle" font-size="10" font-weight="700" fill="var(--cp-accent)">0 INB</text>
+              <!-- Edge Gateway -> AIO Media -->
+              <g class="sch-wire" data-path="primary">
+                <path class="sch-wire-path primary" d="M 216 320 L 238 320 Q 246 320 246 312 L 246 202 Q 246 194 254 194 L 270 194" marker-end="url(#arr-muted)" />
+                <rect class="sch-wire-label-bg" x="216" y="254" width="64" height="16" />
+                <text x="248" y="266" text-anchor="middle" font-size="10" font-family="Consolas, monospace" fill="var(--cp-text-muted)">k3s / akri</text>
               </g>
 
-              <!-- ZONE C: AZURE CLOUD -->
-              <g id="zone-cloud">
-                <rect class="svg-zone" x="630" y="18" width="474" height="524" />
-                <text x="648" y="44" font-size="11" font-weight="700" letter-spacing="0.08em" fill="var(--cp-text-muted)">AZURE CLOUD · EAST US 2</text>
-                <rect x="936" y="29" width="150" height="22" rx="11" fill="var(--cp-surface-soft)" stroke="var(--cp-border)" />
-                <text id="svg-rg-badge" x="1011" y="44" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Consolas, monospace" fill="var(--cp-text-muted)">rg-edge-camera-demo</text>
-
-                <!-- Primary Swimlane -->
-                <g class="svg-lane" data-lane="primary">
-                  <rect class="svg-zone-soft" x="648" y="64" width="438" height="206" />
-                  <circle cx="664" cy="82" r="4" fill="var(--cp-success)" />
-                  <text x="675" y="86" font-size="10.5" font-weight="700" letter-spacing="0.06em" fill="var(--cp-success)">PRIMARY PATH · ARC + AZURE IOT OPERATIONS</text>
-                </g>
-
-                <!-- Fallback Swimlane -->
-                <g class="svg-lane" data-lane="fallback">
-                  <rect class="svg-zone-soft" x="648" y="292" width="438" height="230" />
-                  <circle cx="664" cy="310" r="4" fill="var(--cp-link)" />
-                  <text x="675" y="314" font-size="10.5" font-weight="700" letter-spacing="0.06em" fill="var(--cp-link)">FALLBACK PATH · DPS + IOT HUB OVER TCP 443</text>
-                  <text x="664" y="508" font-size="11" fill="var(--cp-text-muted)">Zero-touch enrollment if site Wi-Fi blocks K8s/MCR pulls or Arc onboarding</text>
-                </g>
-              </g>
-
-              <!-- ── ANIMATED CONNECTIVITY LINKS ── -->
-              <!-- 1. Camera -> AIO Media -->
-              <g class="svg-link-group" data-link="cam-to-gw" data-path="primary">
-                <path id="path-cam-aio" class="svg-link local" d="M 236 134 C 268 134, 272 174, 300 174" opacity="0.28" />
-                <path class="svg-link-flow local" d="M 236 134 C 268 134, 272 174, 300 174" marker-end="url(#arrow-local)" />
-                <rect class="svg-pill-bg" x="234" y="100" width="76" height="20" />
-                <text x="272" y="114" text-anchor="middle" font-size="10" font-weight="700" font-family="Consolas, monospace" fill="var(--cp-text-muted)">RTSP :8554</text>
-              </g>
-
-              <!-- 2. Edge Gateway -> AIO Media -->
-              <g class="svg-link-group" data-link="gw-to-aio" data-path="primary">
-                <path class="svg-link local" d="M 236 330 C 270 330, 270 232, 300 232" opacity="0.28" />
-                <path class="svg-link-flow local" d="M 236 330 C 270 330, 270 232, 300 232" marker-end="url(#arrow-local)" />
-                <rect class="svg-pill-bg" x="236" y="280" width="74" height="20" />
-                <text x="273" y="294" text-anchor="middle" font-size="10" font-weight="700" font-family="Consolas, monospace" fill="var(--cp-text-muted)">K3s · Akri</text>
-              </g>
-
-              <!-- 3. AIO Media -> Azure Cloud (Primary Outbound 443) -->
-              <g class="svg-link-group" data-link="aio-to-cloud" data-path="primary">
-                <path id="path-aio-cloud" class="svg-link primary" d="M 502 184 C 555 184, 595 178, 660 178" opacity="0.25" />
-                <path class="svg-link-flow primary" d="M 502 184 C 555 184, 595 178, 660 178" marker-end="url(#arrow-primary)" />
-                <circle r="4" fill="var(--cp-success)">
-                  <animateMotion dur="2.6s" repeatCount="indefinite" path="M 502 184 C 555 184, 595 178, 660 178" />
+              <!-- AIO Media -> Azure Cloud (Primary :443) -->
+              <g class="sch-wire" data-path="primary">
+                <path class="sch-wire-path primary" d="M 498 168 L 576 168" marker-end="url(#arr-muted)" />
+                <circle r="3" fill="var(--cp-success)">
+                  <animateMotion dur="3.2s" repeatCount="indefinite" path="M 498 168 L 576 168" />
                 </circle>
-                <rect class="svg-pill-bg" x="514" y="146" width="122" height="22" />
-                <text x="575" y="161" text-anchor="middle" font-size="10" font-weight="700" font-family="Consolas, monospace" fill="var(--cp-success)">TLS 443 · Arc/Blob</text>
+                <rect class="sch-wire-label-bg" x="504" y="144" width="62" height="16" />
+                <text x="535" y="156" text-anchor="middle" font-size="10" font-family="Consolas, monospace" fill="var(--cp-text-muted)">tls :443</text>
               </g>
 
-              <!-- 4. Edge Gateway -> DPS Fallback (Outbound 443) -->
-              <g class="svg-link-group" data-link="gw-to-dps" data-path="fallback">
-                <path id="path-gw-dps" class="svg-link fallback" d="M 236 398 L 660 398" opacity="0.25" />
-                <path class="svg-link-flow fallback" d="M 236 398 L 660 398" marker-end="url(#arrow-fallback)" />
-                <circle r="4" fill="var(--cp-link)">
-                  <animateMotion dur="3.1s" repeatCount="indefinite" path="M 236 398 L 660 398" />
+              <!-- Edge Gateway -> DPS Fallback (:443) -->
+              <g class="sch-wire" data-path="fallback">
+                <path class="sch-wire-path fallback" d="M 216 356 L 576 356" marker-end="url(#arr-link)" />
+                <circle r="3" fill="var(--cp-link)">
+                  <animateMotion dur="3.8s" repeatCount="indefinite" path="M 216 356 L 576 356" />
                 </circle>
-                <rect class="svg-pill-bg" x="514" y="366" width="122" height="22" />
-                <text x="575" y="381" text-anchor="middle" font-size="10" font-weight="700" font-family="Consolas, monospace" fill="var(--cp-link)">TLS 443 · DPS Attest</text>
+                <rect class="sch-wire-label-bg" x="498" y="334" width="72" height="16" />
+                <text x="534" y="346" text-anchor="middle" font-size="10" font-family="Consolas, monospace" fill="var(--cp-link)">dps :443</text>
               </g>
 
-              <!-- 5. DPS -> IoT Hub -->
-              <g class="svg-link-group" data-link="dps-to-hub" data-path="fallback">
-                <path id="path-dps-hub" class="svg-link fallback" d="M 840 404 L 896 404" opacity="0.25" />
-                <path class="svg-link-flow fallback" d="M 840 404 L 896 404" marker-end="url(#arrow-fallback)" />
-                <circle r="3.5" fill="var(--cp-link)">
-                  <animateMotion dur="1.8s" repeatCount="indefinite" path="M 840 404 L 896 404" />
-                </circle>
-                <rect class="svg-pill-bg" x="843" y="372" width="52" height="20" />
-                <text x="869" y="386" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Consolas, monospace" fill="var(--cp-link)">RBAC</text>
+              <!-- DPS -> IoT Hub -->
+              <g class="sch-wire" data-path="fallback">
+                <path class="sch-wire-path fallback" d="M 780 356 L 820 356" marker-end="url(#arr-link)" />
+                <rect class="sch-wire-label-bg" x="784" y="334" width="32" height="16" />
+                <text x="800" y="346" text-anchor="middle" font-size="10" font-family="Consolas, monospace" fill="var(--cp-link)">rbac</text>
               </g>
 
-              <!-- ── ARCHITECTURE NODES (6 LIVE AZURE NODES) ── -->
+              <!-- ── PRECISION TECHNICAL NODES ── -->
 
-              <!-- Node 1: Synthetic / Local RTSP Camera -->
-              <g class="svg-node" data-node="synthetic-camera" data-path="primary">
-                <rect class="svg-node-bg" x="36" y="72" width="200" height="128" />
-                <rect x="48" y="84" width="30" height="30" rx="8" fill="var(--cp-accent-soft)" />
-                <g transform="translate(54, 90)" stroke="var(--cp-accent)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M18 8l-4 3-4-3"/><rect x="2" y="5" width="12" height="10" rx="2"/><circle cx="8" cy="10" r="2"/>
-                </g>
-                <rect class="node-badge-bg" data-badge-bg="synthetic-camera" x="140" y="86" width="84" height="20" rx="10" fill="var(--success-soft)" />
-                <text class="node-badge-txt" data-badge-txt="synthetic-camera" x="182" y="100" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cp-success)">STREAMING</text>
-                <text x="48" y="134" font-size="13.5" font-weight="700" fill="var(--cp-text)">RTSP Camera Source</text>
-                <text x="48" y="152" font-size="11" fill="var(--cp-text-muted)">MediaMTX testsrc2 (Synthetic)</text>
-                <line x1="48" y1="166" x2="224" y2="166" stroke="var(--cp-border)" stroke-width="1" />
-                <text x="48" y="184" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-soft)">Day 1 → Local ONVIF Cam</text>
+              <!-- Node 1: Camera -->
+              <g class="sch-node" data-node="synthetic-camera" data-path="primary">
+                <rect class="sch-node-rect" x="20" y="76" width="196" height="96" rx="8" />
+                <rect data-bar="synthetic-camera" x="20" y="76" width="3" height="96" rx="1.5" fill="var(--cp-success)" />
+                <text x="34" y="100" font-size="13" font-weight="600" fill="var(--cp-text)">RTSP Camera</text>
+                <text data-state="synthetic-camera" x="204" y="100" text-anchor="end" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-success)">streaming</text>
+                <text x="34" y="122" font-size="11" font-family="Consolas, monospace" fill="var(--cp-text-muted)">synthetic-rtsp-cam-01</text>
+                <text x="34" y="140" font-size="11" fill="var(--cp-text-soft)">MediaMTX testsrc2</text>
+                <text x="34" y="160" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-muted)">day-1 → local LAN cam</text>
+                <text class="sch-sec-tag" x="204" y="160" text-anchor="end" font-size="10" font-family="Consolas, monospace" font-weight="600" fill="var(--cp-accent)">0 PII</text>
               </g>
 
-              <!-- Node 2: Edge Gateway Host -->
-              <g class="svg-node" data-node="edge-gateway" data-path="both">
-                <rect class="svg-node-bg" x="36" y="294" width="200" height="148" />
-                <rect x="48" y="306" width="30" height="30" rx="8" fill="var(--cp-accent-soft)" />
-                <g transform="translate(54, 312)" stroke="var(--cp-accent)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="3" width="14" height="6" rx="1.5"/><rect x="2" y="11" width="14" height="6" rx="1.5"/>
-                  <line x1="5" y1="6" x2="5.01" y2="6"/><line x1="5" y1="14" x2="5.01" y2="14"/>
-                </g>
-                <rect class="node-badge-bg" data-badge-bg="edge-gateway" x="140" y="308" width="84" height="20" rx="10" fill="var(--success-soft)" />
-                <text class="node-badge-txt" data-badge-txt="edge-gateway" x="182" y="322" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cp-success)">CONNECTED</text>
-                <text x="48" y="356" font-size="13.5" font-weight="700" fill="var(--cp-text)">Edge Gateway Host</text>
-                <text x="48" y="374" font-size="11" fill="var(--cp-text-muted)">Ubuntu 24.04 · K3s · Arc Agent</text>
-                <line x1="48" y1="388" x2="224" y2="388" stroke="var(--cp-border)" stroke-width="1" />
-                <text id="svg-gw-sub" x="48" y="406" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-soft)">edgecam-gw-vm · D4s_v6</text>
-                <text x="48" y="424" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-muted)">Day 1 → USB Autoinstall IPC</text>
+              <!-- Node 2: Edge Gateway -->
+              <g class="sch-node" data-node="edge-gateway" data-path="both">
+                <rect class="sch-node-rect" x="20" y="294" width="196" height="108" rx="8" />
+                <rect data-bar="edge-gateway" x="20" y="294" width="3" height="108" rx="1.5" fill="var(--cp-success)" />
+                <text x="34" y="318" font-size="13" font-weight="600" fill="var(--cp-text)">Edge Gateway</text>
+                <text data-state="edge-gateway" x="204" y="318" text-anchor="end" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-success)">connected</text>
+                <text id="svg-gw-id" x="34" y="340" font-size="11" font-family="Consolas, monospace" fill="var(--cp-text-muted)">edgecam-gw-vm · 10.20.1.4</text>
+                <text id="svg-gw-ver" x="34" y="358" font-size="11" fill="var(--cp-text-soft)">Ubuntu 24.04 · K3s · Arc</text>
+                <text x="34" y="384" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-muted)">day-1 → autoinstall IPC</text>
+                <text class="sch-sec-tag" x="204" y="384" text-anchor="end" font-size="10" font-family="Consolas, monospace" font-weight="600" fill="var(--cp-accent)">private</text>
               </g>
 
               <!-- Node 3: AIO + Media Connector -->
-              <g class="svg-node" data-node="aio-media" data-path="primary">
-                <rect class="svg-node-bg" x="304" y="128" width="198" height="148" />
-                <rect x="316" y="140" width="30" height="30" rx="8" fill="var(--success-soft)" />
-                <g transform="translate(322, 146)" stroke="var(--cp-success)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="12 2 2 7 12 12 22 7 12 2" transform="scale(0.75)"/>
-                  <polyline points="2 12 12 17 22 12" transform="scale(0.75)"/>
-                  <polyline points="2 17 12 22 22 17" transform="scale(0.75)"/>
-                </g>
-                <rect class="node-badge-bg" data-badge-bg="aio-media" x="424" y="142" width="66" height="20" rx="10" fill="var(--success-soft)" />
-                <text class="node-badge-txt" data-badge-txt="aio-media" x="457" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cp-success)">ACTIVE</text>
-                <text x="316" y="190" font-size="13.5" font-weight="700" fill="var(--cp-text)">AIO + Media Connector</text>
-                <text x="316" y="208" font-size="11" fill="var(--cp-text-muted)">Microsoft.Media · MQTT Broker</text>
-                <line x1="316" y1="222" x2="490" y2="222" stroke="var(--cp-border)" stroke-width="1" />
-                <text id="svg-aio-sub" x="316" y="240" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-soft)">Asset: synthetic-cam-feed</text>
-                <text x="316" y="258" font-size="10" font-family="Consolas, monospace" fill="var(--cp-text-muted)">Topic: cameras/.../snapshots</text>
+              <g class="sch-node" data-node="aio-media" data-path="primary">
+                <rect class="sch-node-rect" x="274" y="114" width="224" height="114" rx="8" />
+                <rect data-bar="aio-media" x="274" y="114" width="3" height="114" rx="1.5" fill="var(--cp-success)" />
+                <text x="288" y="138" font-size="13" font-weight="600" fill="var(--cp-text)">AIO Media Connector</text>
+                <text data-state="aio-media" x="486" y="138" text-anchor="end" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-success)">active</text>
+                <text id="svg-aio-id" x="288" y="160" font-size="11" font-family="Consolas, monospace" fill="var(--cp-text-muted)">edgecam-aio</text>
+                <text x="288" y="178" font-size="11" fill="var(--cp-text-soft)">Microsoft.Media · MQTT broker</text>
+                <line x1="288" y1="194" x2="484" y2="194" stroke="var(--cp-border)" stroke-width="1" />
+                <text x="288" y="213" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-muted)">cameras/.../snapshots</text>
               </g>
 
-              <!-- Node 4: Azure Cloud Primary (Arc + Blob + Event Hubs) -->
-              <g class="svg-node" data-node="azure-cloud" data-path="primary">
-                <rect class="svg-node-bg" x="664" y="98" width="406" height="156" />
-                <rect x="678" y="110" width="30" height="30" rx="8" fill="var(--success-soft)" />
-                <g transform="translate(684, 116)" stroke="var(--cp-success)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14.5 13H5a3.5 3.5 0 0 1-.4-6.98A5 5 0 0 1 14 7.5a3 3 0 0 1 .5 5.5z"/>
-                </g>
-                <rect class="node-badge-bg" data-badge-bg="azure-cloud" x="990" y="112" width="66" height="20" rx="10" fill="var(--success-soft)" />
-                <text class="node-badge-txt" data-badge-txt="azure-cloud" x="1023" y="126" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cp-success)">READY</text>
-                <text x="718" y="124" font-size="14" font-weight="700" fill="var(--cp-text)">Azure Cloud Control &amp; Ingest</text>
-                <text x="718" y="140" font-size="11" fill="var(--cp-text-muted)">Managed fleet plane, private snapshots &amp; event stream</text>
+              <!-- Node 4: Azure Cloud Control & Ingest -->
+              <g class="sch-node" data-node="azure-cloud" data-path="primary">
+                <rect class="sch-node-rect" x="580" y="80" width="440" height="148" rx="8" />
+                <rect data-bar="azure-cloud" x="580" y="80" width="3" height="148" rx="1.5" fill="var(--cp-success)" />
+                <text x="596" y="106" font-size="13.5" font-weight="600" fill="var(--cp-text)">Azure Arc · Storage · Event Hubs</text>
+                <text data-state="azure-cloud" x="1006" y="106" text-anchor="end" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-success)">ready</text>
+                <text x="596" y="124" font-size="11.5" fill="var(--cp-text-muted)">Managed Kubernetes plane, private snapshot ingest, and event stream</text>
 
-                <!-- 3 internal sub-service tiles -->
-                <rect x="678" y="156" width="120" height="82" rx="9" fill="var(--cp-surface-soft)" stroke="var(--cp-border)" />
-                <text x="688" y="176" font-size="11.5" font-weight="700" fill="var(--cp-text)">Azure Arc</text>
-                <text x="688" y="194" font-size="10" fill="var(--cp-text-muted)">K8s Fleet Mgmt</text>
-                <text id="svg-arc-ver" x="688" y="224" font-size="10" font-family="Consolas, monospace" fill="var(--cp-success)">Connected</text>
+                <!-- Clean hairline 3-column summary inside node (no nested boxes) -->
+                <line x1="596" y1="142" x2="1006" y2="142" stroke="var(--cp-border)" stroke-width="1" />
+                <line x1="732" y1="152" x2="732" y2="214" stroke="var(--cp-border)" stroke-width="1" />
+                <line x1="868" y1="152" x2="868" y2="214" stroke="var(--cp-border)" stroke-width="1" />
 
-                <rect x="807" y="156" width="120" height="82" rx="9" fill="var(--cp-surface-soft)" stroke="var(--cp-border)" />
-                <text x="817" y="176" font-size="11.5" font-weight="700" fill="var(--cp-text)">Blob Storage</text>
-                <text x="817" y="194" font-size="10" fill="var(--cp-text-muted)">Snapshot Ingest</text>
-                <text x="817" y="224" font-size="10" font-family="Consolas, monospace" fill="var(--cp-success)">Private · TLS</text>
+                <text x="596" y="166" font-size="11" font-weight="600" fill="var(--cp-text)">Azure Arc</text>
+                <text id="svg-arc-id" x="596" y="185" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-muted)">edgecam-arc</text>
+                <text id="svg-arc-st" x="596" y="205" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-success)">Connected</text>
 
-                <rect x="936" y="156" width="120" height="82" rx="9" fill="var(--cp-surface-soft)" stroke="var(--cp-border)" />
-                <text x="946" y="176" font-size="11.5" font-weight="700" fill="var(--cp-text)">Event Hubs</text>
-                <text x="946" y="194" font-size="10" fill="var(--cp-text-muted)">Telemetry Bus</text>
-                <text x="946" y="224" font-size="10" font-family="Consolas, monospace" fill="var(--cp-success)">Active</text>
+                <text x="746" y="166" font-size="11" font-weight="600" fill="var(--cp-text)">Blob Storage</text>
+                <text id="svg-st-id" x="746" y="185" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-muted)">edgecamst</text>
+                <text x="746" y="205" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-success)">public: off</text>
+
+                <text x="882" y="166" font-size="11" font-weight="600" fill="var(--cp-text)">Event Hubs</text>
+                <text id="svg-eh-id" x="882" y="185" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-muted)">edgecam-eh</text>
+                <text x="882" y="205" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-success)">Active</text>
               </g>
 
-              <!-- Node 5: DPS Fallback -->
-              <g class="svg-node" data-node="dps-fallback" data-path="fallback">
-                <rect class="svg-node-bg" x="664" y="330" width="176" height="156" />
-                <rect x="676" y="342" width="30" height="30" rx="8" fill="var(--link-soft)" />
-                <g transform="translate(682, 348)" stroke="var(--cp-link)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z" transform="scale(0.78)"/>
-                </g>
-                <rect class="node-badge-bg" data-badge-bg="dps-fallback" x="760" y="344" width="68" height="20" rx="10" fill="var(--success-soft)" />
-                <text class="node-badge-txt" data-badge-txt="dps-fallback" x="794" y="358" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cp-success)">RBAC MI</text>
-                <text x="676" y="394" font-size="13.5" font-weight="700" fill="var(--cp-text)">Azure DPS</text>
-                <text x="676" y="412" font-size="11" fill="var(--cp-text-muted)">Zero-Touch Enrollment</text>
-                <line x1="676" y1="426" x2="828" y2="426" stroke="var(--cp-border)" stroke-width="1" />
-                <text id="svg-dps-sub" x="676" y="446" font-size="10" font-family="Consolas, monospace" fill="var(--cp-text-soft)">SystemAssigned MI</text>
-                <text x="676" y="464" font-size="10" font-family="Consolas, monospace" fill="var(--cp-text-muted)">Group: edge-gateways-sim</text>
+              <!-- Node 5: DPS -->
+              <g class="sch-node" data-node="dps-fallback" data-path="fallback">
+                <rect class="sch-node-rect" x="580" y="298" width="200" height="114" rx="8" />
+                <rect data-bar="dps-fallback" x="580" y="298" width="3" height="114" rx="1.5" fill="var(--cp-link)" />
+                <text x="594" y="322" font-size="13" font-weight="600" fill="var(--cp-text)">Azure DPS</text>
+                <text data-state="dps-fallback" x="768" y="322" text-anchor="end" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-success)">rbac mi</text>
+                <text id="svg-dps-id" x="594" y="344" font-size="11" font-family="Consolas, monospace" fill="var(--cp-text-muted)">edgecam-dps</text>
+                <text x="594" y="362" font-size="11" fill="var(--cp-text-soft)">SystemAssigned identity</text>
+                <text x="594" y="394" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-muted)">group: edge-gateways-sim</text>
               </g>
 
               <!-- Node 6: IoT Hub -->
-              <g class="svg-node" data-node="iot-hub" data-path="fallback">
-                <rect class="svg-node-bg" x="900" y="330" width="170" height="156" />
-                <rect x="912" y="342" width="30" height="30" rx="8" fill="var(--link-soft)" />
-                <g transform="translate(918, 348)" stroke="var(--cp-link)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="9" cy="9" r="3"/><circle cx="3" cy="4" r="1.5"/><circle cx="15" cy="4" r="1.5"/><circle cx="15" cy="14" r="1.5"/><circle cx="3" cy="14" r="1.5"/>
-                  <line x1="4.2" y1="5" x2="6.8" y2="7"/><line x1="13.8" y1="5" x2="11.2" y2="7"/><line x1="13.8" y1="13" x2="11.2" y2="11"/><line x1="4.2" y1="13" x2="6.8" y2="11"/>
-                </g>
-                <rect class="node-badge-bg" data-badge-bg="iot-hub" x="990" y="344" width="68" height="20" rx="10" fill="var(--success-soft)" />
-                <text class="node-badge-txt" data-badge-txt="iot-hub" x="1024" y="358" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--cp-success)">TCP 443</text>
-                <text x="912" y="394" font-size="13.5" font-weight="700" fill="var(--cp-text)">Azure IoT Hub</text>
-                <text x="912" y="412" font-size="11" fill="var(--cp-text-muted)">Heartbeat &amp; Telemetry</text>
-                <line x1="912" y1="426" x2="1058" y2="426" stroke="var(--cp-border)" stroke-width="1" />
-                <text x="912" y="446" font-size="10" font-family="Consolas, monospace" fill="var(--cp-text-soft)">disableLocalAuth: true</text>
-                <text x="912" y="464" font-size="10" font-family="Consolas, monospace" fill="var(--cp-text-muted)">Sim: sim-gw-01 (204 OK)</text>
-              </g>
-
-              <!-- ── SECURITY OVERLAY BADGES (visible in Security mode) ── -->
-              <g class="svg-sec-overlay" id="svg-sec-overlay">
-                <g transform="translate(46, 58)">
-                  <rect width="126" height="22" rx="11" fill="var(--cp-accent)" />
-                  <text id="sec-ov-synthetic" x="63" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="var(--cp-accent-fg)">✓ SYNTHETIC ONLY</text>
-                </g>
-                <g transform="translate(46, 280)">
-                  <rect width="126" height="22" rx="11" fill="var(--cp-accent)" />
-                  <text id="sec-ov-nopub" x="63" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="var(--cp-accent-fg)">✓ NO PUBLIC VM IP</text>
-                </g>
-                <g transform="translate(514, 306)">
-                  <rect width="122" height="22" rx="11" fill="var(--cp-accent)" />
-                  <text id="sec-ov-noinb" x="61" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="var(--cp-accent-fg)">✓ 0 INBOUND PORTS</text>
-                </g>
-                <g transform="translate(932, 72)">
-                  <rect width="136" height="22" rx="11" fill="var(--cp-accent)" />
-                  <text id="sec-ov-blob" x="68" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="var(--cp-accent-fg)">✓ ANON BLOB OFF</text>
-                </g>
-                <g transform="translate(674, 316)">
-                  <rect width="134" height="22" rx="11" fill="var(--cp-accent)" />
-                  <text id="sec-ov-dpsmi" x="67" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="var(--cp-accent-fg)">✓ DPS MI RBAC</text>
-                </g>
-                <g transform="translate(912, 316)">
-                  <rect width="142" height="22" rx="11" fill="var(--cp-accent)" />
-                  <text id="sec-ov-localauth" x="71" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="var(--cp-accent-fg)">✓ LOCAL AUTH OFF</text>
-                </g>
+              <g class="sch-node" data-node="iot-hub" data-path="fallback">
+                <rect class="sch-node-rect" x="824" y="298" width="196" height="114" rx="8" />
+                <rect data-bar="iot-hub" x="824" y="298" width="3" height="114" rx="1.5" fill="var(--cp-link)" />
+                <text x="838" y="322" font-size="13" font-weight="600" fill="var(--cp-text)">Azure IoT Hub</text>
+                <text data-state="iot-hub" x="1008" y="322" text-anchor="end" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-success)">tcp 443</text>
+                <text id="svg-hub-id" x="838" y="344" font-size="11" font-family="Consolas, monospace" fill="var(--cp-text-muted)">edgecam-iothub</text>
+                <text x="838" y="362" font-size="11" fill="var(--cp-text-soft)">HTTPS heartbeat · S1</text>
+                <text x="838" y="394" font-size="10.5" font-family="Consolas, monospace" fill="var(--cp-text-muted)">disableLocalAuth: true</text>
               </g>
             </svg>
           </div>
 
-          <div class="canvas-footer">
-            <span id="canvas-status-note">All 6 sandbox resources verified healthy via local Azure CLI bridge.</span>
-            <div class="canvas-footer-actions">
-              <button class="btn" id="quick-egress">Run TCP 443 Probes</button>
-              <button class="btn" id="quick-logs">Pull Pod Logs</button>
-              <button class="btn btn-primary" id="quick-dps">Test DPS TCP 443</button>
-            </div>
-          </div>
+          <!-- Flush 6-column Security Verification Strip -->
+          <div class="sec-strip" id="sec-strip"></div>
         </div>
 
-        <!-- Docked Node Inspector + Next Step Card -->
-        <aside class="inspector">
-          <div class="card inspector-card" id="inspector-card">
-            <div class="inspector-head">
-              <div>
-                <div class="kicker" id="insp-kicker">Selected Component</div>
-                <h2 class="inspector-title" id="insp-title">AIO + Media Connector</h2>
-              </div>
-              <span class="status-badge healthy" id="insp-badge">ACTIVE</span>
+        <!-- Flush Right Inspector Drawer -->
+        <aside class="inspector-pane">
+          <div class="insp-section">
+            <div class="insp-head">
+              <h2 class="insp-title" id="insp-title">AIO Media Connector</h2>
+              <span class="insp-state" id="insp-state"><span class="dot live"></span>active</span>
             </div>
-            <p class="inspector-desc" id="insp-desc"></p>
-
-            <div class="swap-callout">
-              <div class="swap-box">
-                <div class="swap-label">Today · Sandbox</div>
-                <div class="swap-val" id="insp-today">—</div>
-              </div>
-              <div class="swap-box day1">
-                <div class="swap-label">Day 1 · Hardware</div>
-                <div class="swap-val" id="insp-day1">—</div>
-              </div>
-            </div>
-
-            <div class="kicker" style="margin-top:12px;">Live Resource Telemetry</div>
-            <div class="metric-list" id="insp-metrics"></div>
-
-            <div class="cmd-block">
-              <div class="cmd-head">
-                <span>CLI Verification</span>
-                <button class="btn" style="padding:2px 8px;font-size:11px;" id="btn-copy-cmd">Copy</button>
-              </div>
-              <pre class="cmd-code" id="insp-cmd"></pre>
-            </div>
+            <p class="insp-desc" id="insp-desc"></p>
           </div>
 
-          <div class="card next-card">
-            <div class="next-card-head">
-              <span class="kicker" style="color:var(--cp-accent);">Where We Are · Next Step</span>
-              <span class="stage-tag next">Stage 2 · Day 1</span>
+          <div class="insp-section">
+            <div class="section-label">Hardware transition</div>
+            <table class="swap-table">
+              <tr>
+                <td>Sandbox</td>
+                <td id="insp-today">—</td>
+              </tr>
+              <tr>
+                <td>Day 1</td>
+                <td id="insp-day1">—</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="insp-section">
+            <div class="section-label">Live properties</div>
+            <table class="kv-table" id="insp-metrics"></table>
+          </div>
+
+          <div class="insp-section" style="border-bottom:0;">
+            <div class="code-header">
+              <span class="section-label" style="margin:0;">Verify via CLI</span>
+              <button class="hdr-action" id="btn-copy-cmd">Copy</button>
             </div>
-            <h3>Flash Physical Gateway USB &amp; Join Site Wi-Fi</h3>
-            <p>Stage 1 (Azure Sandbox + Synthetic RTSP + DPS Fallback) is live and verified. Next, populate <code>site-config.env</code>, boot the physical gateway via autoinstall USB, and run the TCP 443 egress preflight.</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-primary" id="btn-open-next-stage">Open Stage 2 Checklist →</button>
-              <button class="btn" id="btn-open-diag">Open Diagnostics</button>
-            </div>
+            <pre class="code-box" id="insp-cmd"></pre>
+          </div>
+
+          <div class="insp-footer">
+            <div class="insp-footer-title">Next: Stage 2 · Physical Gateway Bring-Up</div>
+            <div class="insp-footer-sub">Sandbox verified. Populate <code>site-config.env</code>, flash Ubuntu autoinstall USB, and run the <code>:443</code> preflight on site Wi-Fi.</div>
+            <button class="text-link" id="btn-jump-stage2">Open Stage 2 runbook →</button>
           </div>
         </aside>
 
       </div>
     </section>
 
-    <!-- ════════ VIEW 2: ONBOARDING ROADMAP ════════ -->
-    <section class="view" id="view-roadmap">
-      <div class="card roadmap-hero">
-        <div>
-          <div class="kicker">5-Stage Hardware &amp; Tenant Rollout</div>
-          <h2>From Pre-Baked Sandbox to Global Zero-Touch Kitting</h2>
-          <p>Track checklist readiness across all five stages. Checklist state persists locally in your browser so you can walk through Day 1 hardware bring-up live with site engineering.</p>
-        </div>
-        <div class="progress-summary">
-          <div class="progress-nums">
-            <span>Overall Rollout Readiness</span>
-            <span id="roadmap-pct">25% (5 / 20 tasks)</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="roadmap-fill" style="width:25%;"></div>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--cp-text-muted);">
-            <span>Current Milestone: <strong>Stage 2 (Day 1)</strong></span>
-            <button class="btn" style="padding:2px 8px;font-size:11px;" id="btn-reset-checks">Reset Defaults</button>
+    <!-- ════════ VIEW 2: RUNBOOK ════════ -->
+    <section class="view" id="view-runbook">
+      <div class="runbook-shell">
+        <div class="runbook-nav" style="height:40px;">
+          <span class="mono" style="font-size:11.5px;color:var(--cp-text-muted);" id="rb-stage-meta">Select any stage above to inspect its checklist and commands</span>
+          <div class="rb-progress">
+            <div class="rb-bar"><div class="rb-bar-fill" id="rb-bar-fill" style="width:25%;"></div></div>
+            <span id="rb-pct">5 / 20</span>
+            <button class="hdr-action" id="btn-reset-checks">Reset</button>
           </div>
         </div>
-      </div>
 
-      <div class="stage-rail" id="stage-rail"></div>
+        <div class="runbook-grid">
+          <div class="rb-left">
+            <h2 class="rb-heading" id="rb-title">Physical Gateway USB &amp; Site Wi-Fi</h2>
+            <p class="rb-sub" id="rb-summary"></p>
+            <div class="task-table" id="rb-tasks"></div>
+          </div>
 
-      <div class="stage-workspace">
-        <div class="card checklist-card">
-          <div class="checklist-head">
+          <div class="rb-right">
             <div>
-              <div class="kicker" id="stage-kicker">Stage 2 · Day 1</div>
-              <h3 id="stage-title">Physical Gateway USB &amp; Site Wi-Fi</h3>
-              <p id="stage-summary"></p>
+              <div class="section-label">Stage commands</div>
+              <div id="rb-commands" style="display:flex;flex-direction:column;gap:12px;"></div>
             </div>
-            <span class="stage-tag next" id="stage-status-tag">Next Up</span>
-          </div>
-          <div class="task-list" id="stage-tasks"></div>
-        </div>
 
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <div class="card checklist-card">
-            <div class="kicker">Stage Runbook &amp; Repo Scripts</div>
-            <h3 style="margin:4px 0 6px;font-size:15px;">Copyable Commands</h3>
-            <p class="muted" style="margin:0 0 10px;font-size:12.5px;" id="stage-runbook-note"></p>
-            <div id="stage-commands"></div>
-          </div>
-
-          <div class="card checklist-card">
-            <div class="kicker">Day-1 Architectural Decision Gate</div>
-            <h3 style="margin:4px 0 4px;font-size:15px;">Primary Managed vs. Fallback TCP 443</h3>
-            <p class="muted" style="margin:0;font-size:12.5px;">Run <code>scripts/preflight/check-azure-egress.sh</code> on site Wi-Fi first. Choose the path supported by the venue firewall:</p>
-            <div class="decision-grid">
-              <div class="decision-option primary">
-                <h4>Choose Primary (Arc + AIO)</h4>
-                <ul>
-                  <li>Outbound 443 open to ARM, MCR, and Arc Data Plane</li>
-                  <li>Want centrally managed Media Connector &amp; MQTT broker</li>
-                  <li>Need Akri camera asset discovery &amp; GitOps updates</li>
-                </ul>
-              </div>
-              <div class="decision-option fallback">
-                <h4>Choose Fallback (DPS + IoT Hub)</h4>
-                <ul>
-                  <li>Restrictive corporate/guest Wi-Fi blocks MCR pulls</li>
-                  <li>Hardware constrained (&lt; 4 vCPU / 8 GB RAM)</li>
-                  <li>Need fastest Day-1 zero-touch heartbeat over port 443</li>
-                </ul>
-              </div>
+            <div>
+              <div class="section-label">Day-1 path decision matrix</div>
+              <table class="matrix-table">
+                <thead>
+                  <tr>
+                    <th>Site condition</th>
+                    <th>Primary (Arc + AIO)</th>
+                    <th>Fallback (DPS :443)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Outbound 443 to ARM, MCR &amp; Arc</td>
+                    <td><strong>Recommended</strong></td>
+                    <td>Available</td>
+                  </tr>
+                  <tr>
+                    <td>Wi-Fi blocks MCR container pulls</td>
+                    <td>Blocked</td>
+                    <td><strong>Use fallback</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Gateway &lt; 4 vCPU / 8 GB RAM</td>
+                    <td>Under-spec</td>
+                    <td><strong>Use fallback</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Multi-site GitOps camera config</td>
+                    <td><strong>Native (Akri/Flux)</strong></td>
+                    <td>Manual script</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ════════ VIEW 3: LIVE DIAGNOSTICS ════════ -->
-    <section class="view" id="view-diagnostics">
-      <div class="diag-actions">
-        <div class="card action-card">
-          <div>
-            <div class="kicker">Live TLS Handshake Matrix</div>
-            <h3>Outbound TCP 443 Egress Probes</h3>
-            <p>Measures real TCP 443 TLS handshake latency from this host to ARM, MCR, Arc Data Plane, DPS Global, IoT Hub, Blob Storage, and Event Hubs.</p>
+    <!-- ════════ VIEW 3: DIAGNOSTICS ════════ -->
+    <section class="view" id="view-telemetry">
+      <div class="diag-shell">
+        <div class="diag-bar">
+          <div class="diag-bar-left">
+            <button class="btn btn-accent" id="diag-btn-probe">Run :443 Egress Probes</button>
+            <button class="btn" id="diag-btn-logs">Fetch Edge Pod Logs</button>
+            <button class="btn" id="diag-btn-dps">Run DPS :443 Heartbeat</button>
           </div>
-          <button class="btn btn-primary" id="diag-btn-egress">Run TCP 443 Probes</button>
+          <span class="mono" style="font-size:11.5px;color:var(--cp-text-muted);" id="diag-meta">Bridge: 127.0.0.1:8787</span>
         </div>
 
-        <div class="card action-card">
-          <div>
-            <div class="kicker">Private Edge VM · K3s Runtime</div>
-            <h3>Pull Live Camera &amp; Media Logs</h3>
-            <p>Invokes <code>az vm run-command</code> on the private gateway VM (no SSH/public IP) to inspect <code>synthetic-camera</code> and <code>media-connector</code> pods.</p>
-          </div>
-          <button class="btn" id="diag-btn-logs">Pull Edge Pod Logs</button>
-        </div>
-
-        <div class="card action-card">
-          <div>
-            <div class="kicker">Fallback Path End-to-End</div>
-            <h3>Execute DPS TCP 443 Heartbeat</h3>
-            <p>Authenticates <code>sim-gw-01</code> against DPS enrollment group <code>edge-gateways-sim</code> and sends live IoT Hub HTTPS 204 telemetry over port 443.</p>
-          </div>
-          <button class="btn" id="diag-btn-dps">Run DPS Heartbeat Test</button>
-        </div>
-      </div>
-
-      <div class="diag-grid">
-        <div class="card">
-          <div class="panel-head">
-            <h3>TCP 443 Endpoint Reachability &amp; Latency</h3>
-            <span class="mono muted" style="font-size:11.5px;" id="probe-ts">Not yet run</span>
-          </div>
-          <div class="panel-body">
-            <div class="probe-list" id="probe-list"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="panel-head">
-            <h3 id="term-title">Live Command Output Console</h3>
-            <div style="display:flex;gap:6px;">
-              <button class="btn" style="padding:3px 9px;font-size:11.5px;" id="btn-copy-term">Copy Output</button>
-              <button class="btn" style="padding:3px 9px;font-size:11.5px;" id="btn-clear-term">Clear</button>
+        <div class="diag-split">
+          <div class="diag-pane">
+            <div class="pane-head">
+              <h3 class="pane-title">Outbound TCP 443 TLS Handshakes</h3>
+              <span class="mono" style="font-size:11.5px;color:var(--cp-text-muted);" id="probe-ts">not run yet</span>
             </div>
+            <table class="probe-table">
+              <thead>
+                <tr>
+                  <th>Endpoint</th>
+                  <th>TLS</th>
+                  <th>Latency</th>
+                  <th style="text-align:right;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="probe-tbody"></tbody>
+            </table>
           </div>
-          <div class="panel-body">
-            <pre class="terminal" id="diag-terminal">Ready. Click "Run TCP 443 Probes", "Pull Edge Pod Logs", or "Run DPS Heartbeat Test" to stream live output from your local Azure CLI bridge (127.0.0.1:8787).</pre>
-          </div>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="panel-head">
-          <h3>Zero-Trust Security Hygiene Audit</h3>
-          <span class="status-badge healthy" id="sec-audit-summary">6 / 6 VERIFIED</span>
+          <div class="diag-pane console-pane">
+            <div class="pane-head">
+              <h3 class="pane-title" id="console-title">Command output</h3>
+              <div style="display:flex;gap:6px;">
+                <button class="hdr-action" id="btn-copy-out">Copy</button>
+                <button class="hdr-action" id="btn-clear-out">Clear</button>
+              </div>
+            </div>
+            <pre class="console-out" id="console-out">Select an action above to run live checks through your local az CLI bridge (127.0.0.1:8787).</pre>
+          </div>
         </div>
-        <div style="overflow-x:auto;">
+
+        <div class="audit-section">
+          <div class="pane-head">
+            <h3 class="pane-title">Security controls</h3>
+            <span class="mono" style="font-size:11.5px;color:var(--cp-text-muted);" id="audit-count">6 / 6 verified</span>
+          </div>
           <table class="audit-table">
             <thead>
               <tr>
-                <th>Security Control</th>
-                <th>Target Resource</th>
-                <th>Enforcement Mechanism</th>
-                <th>Live Status</th>
+                <th>Control</th>
+                <th>Resource</th>
+                <th>Enforcement</th>
+                <th style="text-align:right;">Result</th>
               </tr>
             </thead>
-            <tbody id="sec-audit-body"></tbody>
+            <tbody id="audit-tbody"></tbody>
           </table>
+
+          <details class="raw-json-wrap">
+            <summary>Inspect raw /api/status JSON</summary>
+            <pre class="code-box" style="margin-top:10px;max-height:280px;" id="raw-json">{}</pre>
+          </details>
         </div>
       </div>
-
-      <details class="card raw-drawer">
-        <summary>
-          <span>Raw <code>/api/status</code> Telemetry Payload</span>
-          <span class="mono" style="font-size:11px;">Click to expand JSON</span>
-        </summary>
-        <div class="panel-body">
-          <pre class="terminal" style="min-height:140px;max-height:320px;" id="raw-json">{}</pre>
-        </div>
-      </details>
     </section>
 
-  </main>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
-      // ── Verified Customer-Agnostic Sandbox Snapshot (offline fallback) ──
-      const SNAPSHOT_DATA = {
+      const SNAPSHOT = {
         mode: "snapshot",
         timestampUtc: "2026-12-13T21:15:00Z",
         pollDurationMs: 0,
         resourceGroup: "rg-edge-camera-demo",
         location: "eastus2",
-        subscriptionName: "Sandbox Snapshot (start dashboard/server.py for live CLI feed)",
+        subscriptionName: "Sandbox snapshot",
         authenticated: false,
         errors: [],
         security: {
@@ -1966,7 +1536,7 @@
         nodes: {
           "synthetic-camera": {
             status: "healthy",
-            badge: "STREAMING",
+            badge: "streaming",
             metrics: {
               "Device": "synthetic-rtsp-cam-01",
               "Model": "MediaMTX-TestPattern",
@@ -1977,44 +1547,44 @@
           },
           "edge-gateway": {
             status: "healthy",
-            badge: "CONNECTED",
+            badge: "connected",
             metrics: {
               "VM Name": "edgecam-gw-vm",
               "Size": "Standard_D4s_v6",
               "Power State": "VM running",
               "Private IP": "10.20.1.4",
               "Public IP": "None (NAT Gateway egress)",
-              "K3s Version": "v1.31.x+k3s1",
+              "K3s Version": "1.33.x+k3s",
               "Arc Agent": "Connected",
             },
           },
           "aio-media": {
             status: "healthy",
-            badge: "ACTIVE",
+            badge: "active",
             metrics: {
               "AIO Instance": "edgecam-aio",
-              "AIO Version": "1.2.x",
+              "AIO Version": "1.5.x",
               "Connector": "media-connector (Microsoft.Media)",
-              "Connector Ver": "latest",
+              "Connector Ver": "1.6.x",
               "Asset Status": "Succeeded",
               "MQTT Topic": "cameras/synthetic-cam-01/snapshots",
             },
           },
           "azure-cloud": {
             status: "healthy",
-            badge: "READY",
+            badge: "ready",
             metrics: {
               "Arc Cluster": "edgecam-arc-k3s",
               "Arc Status": "Connected",
               "Last Heartbeat": "Verified in snapshot",
-              "Storage Account": "Private Blob Storage",
+              "Storage Account": "edgecamst",
               "Public Blob Access": "Disabled",
-              "Event Hubs": "Active",
+              "Event Hubs": "edgecam-eh (Active)",
             },
           },
           "dps-fallback": {
             status: "healthy",
-            badge: "RBAC MI",
+            badge: "rbac mi",
             metrics: {
               "DPS Name": "edgecam-dps",
               "ID Scope": "0ne00XXXXXX",
@@ -2025,7 +1595,7 @@
           },
           "iot-hub": {
             status: "healthy",
-            badge: "TCP 443",
+            badge: "tcp 443",
             metrics: {
               "IoT Hub": "edgecam-hub",
               "Hostname": "edgecam-hub.azure-devices.net",
@@ -2036,792 +1606,577 @@
             },
           },
         },
-        links: {
-          "cam-to-gw": "healthy",
-          "gw-to-aio": "healthy",
-          "aio-to-cloud": "healthy",
-          "gw-to-dps": "healthy",
-          "dps-to-hub": "healthy",
-        },
       };
 
       const NODE_META = {
         "synthetic-camera": {
-          kicker: "Edge Video Source · Private LAN",
           title: "RTSP Camera Source",
-          desc: "Generates a continuous 100% synthetic FFmpeg testsrc2 video pattern served via MediaMTX over local RTSP :8554 so the full ingestion pipeline is proven before physical cameras arrive.",
-          today: "In-cluster MediaMTX pod emitting testsrc2 (zero PII)",
-          day1: "Physical ONVIF / RTSP IP camera on site Ethernet LAN",
+          desc: "Local MediaMTX pod emitting a continuous synthetic FFmpeg testsrc2 video pattern over RTSP :8554 so ingestion is verified before physical cameras arrive.",
+          today: "In-cluster MediaMTX pod (testsrc2, zero PII)",
+          day1: "Physical ONVIF / RTSP IP camera on private site LAN",
           cmd: "kubectl -n synthetic-camera get pods -o wide && bash scripts/preflight/test-rtsp-camera.sh rtsp://<cam-ip>:554/stream1",
         },
         "edge-gateway": {
-          kicker: "Edge Compute Host · Zero Inbound",
-          title: "Edge Gateway Host (Ubuntu + K3s)",
-          desc: "Hardened Ubuntu 24.04 edge host running single-node K3s and the Azure Arc agent with strictly outbound TCP 443 connectivity via NAT Gateway — no public IP, no inbound SSH/RDP.",
-          today: "Private Azure VM (Standard_D4s_v6) behind NAT Gateway",
-          day1: "Physical Intel NUC / Industrial PC flashed via Ubuntu Autoinstall USB",
+          title: "Edge Gateway Host",
+          desc: "Ubuntu 24.04 host running single-node K3s and the Azure Arc agent behind outbound-only NAT egress. No public IP and zero inbound SSH/RDP rules.",
+          today: "Private Azure VM (Standard_D4s_v6) + NAT Gateway",
+          day1: "Physical Intel NUC / IPC imaged with Ubuntu Autoinstall USB",
           cmd: "az connectedk8s list -g rg-edge-camera-demo -o table && az vm list -g rg-edge-camera-demo -d -o table",
         },
         "aio-media": {
-          kicker: "Primary Edge Pipeline · Azure IoT Operations",
-          title: "AIO + Media Connector",
-          desc: "Azure IoT Operations MQTT broker and Microsoft.Media connector template pull snapshots/clips from local RTSP feeds and publish structured payloads without exposing camera ports to the cloud.",
-          today: "Active synthetic-cam-feed asset publishing to local MQTT",
-          day1: "Update ADR asset endpoint to physical camera LAN IP — zero cloud rewrite",
+          title: "AIO Media Connector",
+          desc: "Azure IoT Operations MQTT broker and Microsoft.Media connector ingest local RTSP feeds and emit snapshots/metadata over outbound TLS 443.",
+          today: "synthetic-cam-feed asset publishing to local MQTT",
+          day1: "Point ADR asset endpoint to physical camera LAN IP",
           cmd: "az iot ops list -g rg-edge-camera-demo -o table && az iot ops ns asset query -g rg-edge-camera-demo -i <aio-instance> -o table",
         },
         "azure-cloud": {
-          kicker: "Primary Cloud Plane · Managed Fleet",
-          title: "Azure Arc + Private Blob + Event Hubs",
-          desc: "Provides centralized Kubernetes fleet management via Azure Arc, private TLS-only Blob Storage for camera snapshots (anonymous access OFF), and Event Hubs for downstream analytics.",
-          today: "Live in rg-edge-camera-demo (eastus2) with anonymous blob disabled",
-          day1: "Replay scripts/azure/deploy-sandbox.sh into customer target subscription",
+          title: "Azure Arc · Storage · Event Hubs",
+          desc: "Cloud control and ingest plane: Azure Arc fleet management, private Blob Storage for snapshots (anonymous access off), and Event Hubs telemetry.",
+          today: "Live in rg-edge-camera-demo (eastus2)",
+          day1: "Replay scripts/azure/deploy-sandbox.sh in target tenant",
           cmd: "az storage account list -g rg-edge-camera-demo --query \"[].{name:name,publicBlob:allowBlobPublicAccess,tls:minimumTlsVersion}\" -o table",
         },
         "dps-fallback": {
-          kicker: "Fallback Provisioning · Constrained Networks",
-          title: "Device Provisioning Service (DPS)",
-          desc: "Zero-touch device attestation over standard outbound TCP 443. Uses SystemAssigned Managed Identity with RBAC to link to IoT Hub — zero shared access keys stored on the DPS link.",
-          today: "Active enrollment group edge-gateways-sim with SystemAssigned MI",
-          day1: "X.509 or TPM hardware attestation for factory-kitted global edge boxes",
+          title: "Azure DPS (Fallback)",
+          desc: "Zero-touch gateway enrollment over outbound TCP 443 using a SystemAssigned Managed Identity with RBAC to IoT Hub — no shared connection strings.",
+          today: "Enrollment group edge-gateways-sim with SystemAssigned MI",
+          day1: "X.509 / TPM attestation for factory-kitted global boxes",
           cmd: "az iot dps list -g rg-edge-camera-demo --query \"[].{name:name,scope:properties.idScope,identity:identity.type,state:properties.state}\" -o table",
         },
         "iot-hub": {
-          kicker: "Fallback Cloud Ingest · Outbound TCP 443",
-          title: "Azure IoT Hub (Fallback Telemetry)",
-          desc: "Receives device heartbeats and camera health metadata over HTTPS/MQTT-WS port 443 when site Wi-Fi restricts container pulls or lightweight gateways are used. Local SAS auth is disabled at hub level.",
-          today: "Active S1 Hub with disableLocalAuth=true; sim-gw-01 verified HTTP 204",
-          day1: "Route physical gateway telemetry & camera alerts to downstream alerting",
+          title: "Azure IoT Hub (Fallback)",
+          desc: "Receives HTTPS/MQTT-WS port 443 heartbeats when venue Wi-Fi blocks K8s/MCR pulls or hardware is constrained. Local SAS auth is disabled.",
+          today: "S1 Hub (disableLocalAuth=true), sim-gw-01 verified HTTP 204",
+          day1: "Route physical gateway heartbeats & camera health alerts",
           cmd: "az iot hub list -g rg-edge-camera-demo --query \"[].{name:name,host:properties.hostName,disableLocalAuth:properties.disableLocalAuth}\" -o table",
         },
       };
 
       const STAGES = [
         {
-          id: "stage-1",
-          num: 1,
-          short: "Sandbox Pre-Bake",
-          title: "Pre-Baked Azure Sandbox & Synthetic Pipeline",
-          phase: "Completed · Live Now",
-          status: "done",
-          summary: "Full Primary (Arc + AIO + Media Connector) and Fallback (DPS + IoT Hub over TCP 443) stacks deployed in rg-edge-camera-demo with 100% synthetic testsrc2 video.",
-          runbookNote: "Already live in eastus2. Use these commands to re-verify or redeploy from scratch in any sandbox subscription.",
+          id: "s1", num: 1, short: "Sandbox",
+          title: "Stage 1 · Pre-Baked Sandbox & Synthetic Pipeline",
+          summary: "Primary (Arc + AIO + Media Connector) and Fallback (DPS + IoT Hub over TCP 443) deployed and verified in rg-edge-camera-demo with synthetic testsrc2 video.",
           commands: [
-            { label: "Deploy Primary Sandbox", code: "bash scripts/azure/deploy-sandbox.sh" },
-            { label: "Deploy DPS TCP 443 Fallback", code: "bash scripts/azure/deploy-dps-fallback.sh" },
+            { label: "Deploy primary sandbox", code: "bash scripts/azure/deploy-sandbox.sh" },
+            { label: "Deploy DPS TCP 443 fallback", code: "bash scripts/azure/deploy-dps-fallback.sh" },
           ],
           tasks: [
-            { id: "s1-t1", title: "Private Edge VM + K3s + Azure Arc connected", detail: "Zero public IP, outbound NAT Gateway egress, Arc connectivityStatus = Connected.", owner: "Azure Admin", time: "Done", defaultDone: true },
-            { id: "s1-t2", title: "Azure IoT Operations + Microsoft.Media Connector deployed", detail: "Connector template and ADR device/asset provisioned in Succeeded state.", owner: "Edge Eng", time: "Done", defaultDone: true },
-            { id: "s1-t3", title: "Synthetic RTSP camera (MediaMTX testsrc2) streaming", detail: "Zero-PII synthetic test pattern validating local RTSP :8554 ingestion.", owner: "Edge Eng", time: "Done", defaultDone: true },
-            { id: "s1-t4", title: "DPS + IoT Hub TCP 443 fallback verified with RBAC MI", detail: "SystemAssigned Managed Identity link + HTTP 204 heartbeat confirmed.", owner: "Azure Admin", time: "Done", defaultDone: true },
-            { id: "s1-t5", title: "Zero-trust security hygiene (6/6 controls) passed", detail: "No public IP, 0 inbound NSG rules, anonymous blob OFF, local auth disabled.", owner: "Security", time: "Done", defaultDone: true },
+            { id: "s1-1", title: "Private Edge VM + K3s + Azure Arc connected", note: "No public IP, NAT Gateway egress, Arc status Connected.", owner: "azure", time: "done", def: true },
+            { id: "s1-2", title: "Azure IoT Operations + Microsoft.Media Connector provisioned", note: "Connector template and ADR device/asset in Succeeded state.", owner: "edge", time: "done", def: true },
+            { id: "s1-3", title: "Synthetic RTSP camera (MediaMTX testsrc2) streaming", note: "Zero-PII local RTSP :8554 test pattern verified.", owner: "edge", time: "done", def: true },
+            { id: "s1-4", title: "DPS + IoT Hub TCP 443 fallback verified with RBAC MI", note: "SystemAssigned MI link + HTTP 204 heartbeat confirmed.", owner: "azure", time: "done", def: true },
+            { id: "s1-5", title: "Zero-trust security hygiene (6/6 controls) passed", note: "0 inbound rules, no public IP, private blob, local auth off.", owner: "sec", time: "done", def: true },
           ],
         },
         {
-          id: "stage-2",
-          num: 2,
-          short: "Physical Gateway",
-          title: "Physical Gateway USB Flash & Site Wi-Fi Bring-Up",
-          phase: "Next Up · Day 1 Hardware",
-          status: "next",
-          summary: "Prepare the unattended Ubuntu 24.04 autoinstall USB, connect the physical gateway (Intel NUC / IPC) to site Wi-Fi or Ethernet, and verify outbound TCP 443 egress.",
-          runbookNote: "Populate autoinstall/site-config.env locally (gitignored) before flashing USB, then validate venue firewall egress.",
+          id: "s2", num: 2, short: "Physical Gateway",
+          title: "Stage 2 · Physical Gateway USB Flash & Site Wi-Fi",
+          summary: "Create site-config.env locally, boot the physical gateway via Ubuntu 24.04 autoinstall USB, and validate outbound TCP 443 egress on venue Wi-Fi.",
           commands: [
-            { label: "Create Site Config (gitignored)", code: "cp autoinstall/site-config.env.example autoinstall/site-config.env\n# Edit Wi-Fi SSID/PSK, hostname, and Azure target values" },
-            { label: "Run Outbound TCP 443 Preflight on Site Network", code: "bash scripts/preflight/check-azure-egress.sh" },
+            { label: "Create site config (gitignored)", code: "cp autoinstall/site-config.env.example autoinstall/site-config.env" },
+            { label: "Run outbound TCP 443 preflight on site network", code: "bash scripts/preflight/check-azure-egress.sh" },
           ],
           tasks: [
-            { id: "s2-t1", title: "Populate autoinstall/site-config.env for Day-1 site", detail: "Set site Wi-Fi credentials, NTP/DNS, and target resource group (never commit to Git).", owner: "Edge Eng", time: "10 min", defaultDone: false },
-            { id: "s2-t2", title: "Flash Ubuntu 24.04 Autoinstall USB & boot physical gateway", detail: "Unattended OS install + K3s + first-boot-bootstrap.sh completes with zero keyboard input.", owner: "Site Tech", time: "20 min", defaultDone: false },
-            { id: "s2-t3", title: "Run outbound TCP 443 egress preflight on venue Wi-Fi", detail: "Verify ARM, MCR, Arc Data Plane, and DPS reachability; select Primary vs Fallback path.", owner: "IT Network", time: "5 min", defaultDone: false },
-            { id: "s2-t4", title: "Confirm Arc Connected or DPS Enrollment from physical box", detail: "Gateway appears healthy in Azure Portal without any inbound firewall rules.", owner: "Edge Eng", time: "10 min", defaultDone: false },
+            { id: "s2-1", title: "Populate autoinstall/site-config.env for Day-1 site", note: "Set Wi-Fi SSID/PSK, hostname, and target resource group (never commit).", owner: "edge", time: "10m", def: false },
+            { id: "s2-2", title: "Flash Ubuntu 24.04 Autoinstall USB & boot physical gateway", note: "Unattended OS install + K3s + first-boot-bootstrap.sh completes hands-free.", owner: "site", time: "20m", def: false },
+            { id: "s2-3", title: "Run outbound TCP 443 egress preflight on venue Wi-Fi", note: "Verify ARM, MCR, Arc Data Plane, and DPS; pick Primary vs Fallback.", owner: "net", time: "5m", def: false },
+            { id: "s2-4", title: "Confirm Arc Connected or DPS Enrollment from physical box", note: "Gateway reports healthy in Azure with zero inbound firewall openings.", owner: "edge", time: "10m", def: false },
           ],
         },
         {
-          id: "stage-3",
-          num: 3,
-          short: "Local LAN Camera",
-          title: "Connect Local IP Camera & Swap Synthetic Feed",
-          phase: "Planned · Day 1 Afternoon",
-          status: "planned",
-          summary: "Attach the physical ONVIF/RTSP camera to the gateway's local Ethernet switch, validate RTSP credentials locally, and point the AIO Media Connector asset to the real stream.",
-          runbookNote: "Test the RTSP feed locally first before updating the Azure Device Registry (ADR) asset endpoint.",
+          id: "s3", num: 3, short: "Local Camera",
+          title: "Stage 3 · Connect Local LAN Camera & Swap Synthetic Feed",
+          summary: "Attach the physical ONVIF/RTSP camera to the gateway's local Ethernet switch, verify the RTSP stream locally, and point the ADR asset to the real camera IP.",
           commands: [
-            { label: "Validate Local Camera RTSP Stream", code: "bash scripts/preflight/test-rtsp-camera.sh \"rtsp://<user>:<pass>@<camera-ip>:554/stream1\"" },
-            { label: "Verify Media Connector Snapshot Flow", code: "kubectl -n azure-iot-operations logs -l app.kubernetes.io/name=media-connector --tail=30" },
+            { label: "Validate local camera RTSP feed", code: "bash scripts/preflight/test-rtsp-camera.sh \"rtsp://<user>:<pass>@<cam-ip>:554/stream1\"" },
+            { label: "Tail Media Connector pod logs", code: "kubectl -n azure-iot-operations logs -l app.kubernetes.io/name=media-connector --tail=30" },
           ],
           tasks: [
-            { id: "s3-t1", title: "Connect IP camera to gateway private LAN / PoE switch", detail: "Assign static RFC1918 IP; verify camera has no direct internet routing.", owner: "Site Tech", time: "10 min", defaultDone: false },
-            { id: "s3-t2", title: "Validate RTSP stream & codec with preflight script", detail: "Confirm H.264/RTSP stream responds cleanly via scripts/preflight/test-rtsp-camera.sh.", owner: "Edge Eng", time: "5 min", defaultDone: false },
-            { id: "s3-t3", title: "Register physical camera endpoint in ADR / Media Connector", detail: "Swap synthetic-camera URL for local LAN RTSP URL and store creds in Key Vault / K8s secret.", owner: "Edge Eng", time: "15 min", defaultDone: false },
-            { id: "s3-t4", title: "Verify snapshots land in private Azure Blob Storage", detail: "Confirm end-to-end capture cadence and Event Hubs metadata arrival.", owner: "Azure Admin", time: "10 min", defaultDone: false },
+            { id: "s3-1", title: "Connect IP camera to private gateway LAN / PoE switch", note: "Assign static RFC1918 IP; keep camera isolated from direct internet.", owner: "site", time: "10m", def: false },
+            { id: "s3-2", title: "Validate H.264/RTSP stream with preflight script", note: "Confirm resolution, fps, and auth via scripts/preflight/test-rtsp-camera.sh.", owner: "edge", time: "5m", def: false },
+            { id: "s3-3", title: "Update ADR asset endpoint to physical camera LAN IP", note: "Swap synthetic-camera URL; store credentials in Key Vault / K8s secret.", owner: "edge", time: "15m", def: false },
+            { id: "s3-4", title: "Confirm snapshots land in private Azure Blob Storage", note: "Verify capture interval and Event Hubs metadata messages.", owner: "azure", time: "10m", def: false },
           ],
         },
         {
-          id: "stage-4",
-          num: 4,
-          short: "Target Tenant Replay",
-          title: "Replay Infrastructure into Customer Target Tenant",
-          phase: "Planned · Day 2 Governance",
-          status: "planned",
-          summary: "Promote the verified sandbox kit into the production Azure subscription with enterprise Entra ID RBAC, Key Vault secret sync, Private Endpoints, and Azure Policy compliance.",
-          runbookNote: "Review docs/workshop-runbook.md and docs/hardware-sizing-and-costs.md before production sign-off.",
+          id: "s4", num: 4, short: "Target Tenant",
+          title: "Stage 4 · Replay into Customer Target Subscription",
+          summary: "Promote the verified deployment into the production tenant with Entra ID RBAC, Key Vault secret sync, Private Endpoints, and Azure Monitor alerting.",
           commands: [
-            { label: "Target Production Subscription & Replay", code: "az account set --subscription \"<target-subscription-id>\"\nRESOURCE_GROUP=rg-edge-cam-prod LOCATION=eastus2 bash scripts/azure/deploy-sandbox.sh" },
+            { label: "Target production subscription and replay", code: "az account set --subscription \"<target-sub-id>\"\nRESOURCE_GROUP=rg-edge-cam-prod LOCATION=eastus2 bash scripts/azure/deploy-sandbox.sh" },
           ],
           tasks: [
-            { id: "s4-t1", title: "Review Entra ID RBAC, Key Vault & Private Endpoint policies", detail: "Align with enterprise landing zone and outbound proxy / TLS inspection rules.", owner: "Security", time: "30 min", defaultDone: false },
-            { id: "s4-t2", title: "Replay Bicep / CLI deployment in target subscription", detail: "Deploy Arc, AIO, Storage, Event Hubs, and DPS fallback with production naming.", owner: "Azure Admin", time: "30 min", defaultDone: false },
-            { id: "s4-t3", title: "Configure Azure Monitor alerts & gateway heartbeat dashboards", detail: "Alert on Arc disconnect > 5m, camera stream loss, or disk pressure.", owner: "Ops Team", time: "20 min", defaultDone: false },
+            { id: "s4-1", title: "Align Entra ID RBAC, Key Vault & outbound proxy rules", note: "Review landing-zone policies and TLS inspection exceptions.", owner: "sec", time: "30m", def: false },
+            { id: "s4-2", title: "Replay deployment into target subscription", note: "Provision Arc, AIO, Storage, Event Hubs, and DPS with prod naming.", owner: "azure", time: "30m", def: false },
+            { id: "s4-3", title: "Enable Azure Monitor alerts for Arc disconnect & camera loss", note: "Alert on heartbeat loss > 5m or Media Connector restarts.", owner: "ops", time: "20m", def: false },
           ],
         },
         {
-          id: "stage-5",
-          num: 5,
-          short: "Global Kitting",
-          title: "3rd-Party Global Hardware Kitting & Fleet Scale",
-          phase: "Scale · Day 3+",
-          status: "planned",
-          summary: "Transition from single-site bring-up to repeatable factory/3rd-party integrator imaging with X.509/TPM attestation and GitOps fleet management across global sites.",
-          runbookNote: "Use autoinstall/autoinstall.yaml as the golden factory image blueprint for 3rd-party logistics/kitting partners.",
+          id: "s5", num: 5, short: "Global Kitting",
+          title: "Stage 5 · 3rd-Party Hardware Kitting & Fleet Scale",
+          summary: "Package the golden Ubuntu + K3s autoinstall image for 3rd-party integrators with X.509/TPM identity and Flux GitOps configuration across global sites.",
           commands: [
-            { label: "Inspect Golden Autoinstall Spec", code: "cat autoinstall/autoinstall.yaml && cat autoinstall/first-boot-bootstrap.sh" },
-            { label: "Optional: Teardown Demo Sandbox After Handoff", code: "bash scripts/azure/teardown-sandbox.sh" },
+            { label: "Inspect golden autoinstall spec", code: "cat autoinstall/autoinstall.yaml && cat autoinstall/first-boot-bootstrap.sh" },
+            { label: "Teardown temporary demo sandbox after handoff", code: "bash scripts/azure/teardown-sandbox.sh" },
           ],
           tasks: [
-            { id: "s5-t1", title: "Lock golden Ubuntu + K3s autoinstall image for 3rd-party kitting", detail: "Package hardware-agnostic installer with TPM/X.509 identity enrollment.", owner: "Edge Eng", time: "1 day", defaultDone: false },
-            { id: "s5-t2", title: "Enable Flux GitOps for multi-site Media Connector config", detail: "Manage camera asset definitions declaratively per site from Git.", owner: "Platform", time: "1 day", defaultDone: false },
-            { id: "s5-t3", title: "Publish site-tech 1-page plug-and-play activation card", detail: "Zero-CLI field handoff: plug power, Ethernet/Wi-Fi, confirm green status.", owner: "Ops Team", time: "2 hrs", defaultDone: false },
-            { id: "s5-t4", title: "Decommission temporary demo sandbox when complete", detail: "Run scripts/azure/teardown-sandbox.sh to stop ongoing sandbox compute spend.", owner: "Azure Admin", time: "5 min", defaultDone: false },
+            { id: "s5-1", title: "Freeze golden Ubuntu + K3s image for 3rd-party kitting", note: "Switch enrollment to hardware TPM / X.509 certificates.", owner: "edge", time: "1d", def: false },
+            { id: "s5-2", title: "Enable Flux GitOps for declarative per-site camera configs", note: "Manage ADR assets across sites directly from Git.", owner: "plat", time: "1d", def: false },
+            { id: "s5-3", title: "Deliver 1-page site-tech plug-and-play activation card", note: "Power, LAN/Wi-Fi, confirm green status — zero CLI in the field.", owner: "ops", time: "2h", def: false },
+            { id: "s5-4", title: "Decommission temporary demo sandbox when complete", note: "Run scripts/azure/teardown-sandbox.sh to stop demo compute spend.", owner: "azure", time: "5m", def: false },
           ],
         },
       ];
 
-      const SECURITY_ROWS = [
-        { key: "noPublicVmIp", name: "No Public VM IP Address", target: "Edge Gateway VM", mechanism: "Private VNet subnet + outbound-only NAT Gateway" },
-        { key: "noInboundSshRdp", name: "Zero Inbound SSH / RDP Rules", target: "Network Security Group", mechanism: "0 custom inbound Allow rules; managed via Azure Arc / Run Command" },
-        { key: "anonymousBlobOff", name: "Anonymous Blob Access Disabled", target: "Azure Storage Account", mechanism: "allowBlobPublicAccess = false, HTTPS-only, TLS 1.2+" },
-        { key: "dpsManagedIdentity", name: "DPS Managed Identity RBAC Link", target: "Device Provisioning Service", mechanism: "SystemAssigned MI + IoT Hub RBAC (no connection strings)" },
-        { key: "iotHubDisableLocalAuth", name: "IoT Hub Local Auth Disabled", target: "Azure IoT Hub", mechanism: "disableLocalAuth = true (Entra ID / RBAC enforced)" },
-        { key: "syntheticDataOnly", name: "Synthetic Video Only (Zero PII)", target: "Camera Ingestion Pipeline", mechanism: "FFmpeg testsrc2 synthetic bars via local MediaMTX pod" },
+      const SEC_CONTROLS = [
+        { key: "noPublicVmIp", short: "VM Public IP", valOk: "none", name: "No public VM IP", resource: "Edge Gateway VM", mech: "Private subnet + outbound NAT Gateway" },
+        { key: "noInboundSshRdp", short: "Inbound NSG", valOk: "0 rules", name: "Zero inbound SSH / RDP", resource: "Network Security Group", mech: "0 custom inbound Allow rules; managed via Arc" },
+        { key: "anonymousBlobOff", short: "Blob Public", valOk: "disabled", name: "Anonymous blob access off", resource: "Storage Account", mech: "allowBlobPublicAccess = false, HTTPS only" },
+        { key: "dpsManagedIdentity", short: "DPS Link Auth", valOk: "managed id", name: "DPS Managed Identity RBAC", resource: "Device Provisioning Service", mech: "SystemAssigned MI linked to IoT Hub" },
+        { key: "iotHubDisableLocalAuth", short: "Hub Local Auth", valOk: "disabled", name: "IoT Hub local auth disabled", resource: "Azure IoT Hub", mech: "disableLocalAuth = true (RBAC only)" },
+        { key: "syntheticDataOnly", short: "Video Source", valOk: "synthetic", name: "Synthetic data only (0 PII)", resource: "RTSP Camera Feed", mech: "FFmpeg testsrc2 served locally via MediaMTX" },
       ];
 
-      // ── Application State ──────────────────────────────────────────────
-      const CHECK_STORAGE_KEY = "edge-cam-onboarding-checks-v2";
-      const API_BASE =
-        window.location.protocol === "file:" ? "http://127.0.0.1:8787" : "";
+      const STORAGE_KEY = "edge-cam-checks-v3";
+      const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8787" : "";
 
-      let appState = {
-        data: SNAPSHOT_DATA,
-        selectedNode: "aio-media",
-        focusMode: "all",
-        activeView: "architecture",
-        activeStage: "stage-2",
+      const state = {
+        data: SNAPSHOT,
+        view: "topology",
+        node: "aio-media",
+        focus: "all",
+        stage: "s2",
         countdown: 30,
-        checks: loadChecks(),
         probes: null,
+        checks: loadChecks(),
       };
 
-      function defaultChecks() {
-        const map = {};
-        for (const s of STAGES) {
-          for (const t of s.tasks) map[t.id] = !!t.defaultDone;
-        }
-        return map;
+      function defChecks() {
+        const m = {};
+        STAGES.forEach((s) => s.tasks.forEach((t) => (m[t.id] = !!t.def)));
+        return m;
       }
 
       function loadChecks() {
-        const base = defaultChecks();
+        const base = defChecks();
         try {
-          const saved = JSON.parse(localStorage.getItem(CHECK_STORAGE_KEY) || "null");
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
           if (saved && typeof saved === "object") return { ...base, ...saved };
         } catch (_) {}
         return base;
       }
 
       function saveChecks() {
-        try {
-          localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(appState.checks));
-        } catch (_) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.checks)); } catch (_) {}
       }
 
-      // ── Helpers ────────────────────────────────────────────────────────
-      const $ = (sel) => document.querySelector(sel);
-      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => Array.from(document.querySelectorAll(s));
+      const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-      function showToast(msg) {
+      function toast(msg) {
         const el = $("#toast");
         el.textContent = msg;
         el.classList.add("show");
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 1900);
       }
 
-      async function copyText(text, label = "Copied to clipboard") {
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast(label);
-        } catch (_) {
+      async function copy(text, label = "Copied") {
+        try { await navigator.clipboard.writeText(text); } catch (_) {
           const ta = document.createElement("textarea");
           ta.value = text;
           document.body.appendChild(ta);
           ta.select();
           document.execCommand("copy");
           ta.remove();
-          showToast(label);
         }
+        toast(label);
       }
 
-      function escHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      // ── View Switching ─────────────────────────────────────────────────
-      function switchView(viewId) {
-        appState.activeView = viewId;
-        $$(".view").forEach((el) => el.classList.toggle("active", el.id === `view-${viewId}`));
-        $$(".nav-tab").forEach((btn) => {
-          const active = btn.dataset.view === viewId;
-          btn.classList.toggle("active", active);
-          btn.setAttribute("aria-selected", active ? "true" : "false");
+      function setView(v) {
+        state.view = v;
+        $$(".view").forEach((el) => el.classList.toggle("active", el.id === `view-${v}`));
+        $$(".tab").forEach((b) => {
+          const a = b.dataset.view === v;
+          b.classList.toggle("active", a);
+          b.setAttribute("aria-selected", a ? "true" : "false");
         });
-        if (viewId === "diagnostics" && !appState.probes) {
-          renderProbes(null);
-        }
       }
 
-      // ── Render Top Bar & Mini Milestone Ribbon ─────────────────────────
-      function renderChrome() {
-        const d = appState.data;
+      function renderHeaderAndRibbon() {
+        const d = state.data;
         $("#env-rg").textContent = d.resourceGroup || "rg-edge-camera-demo";
         $("#env-loc").textContent = d.location || "eastus2";
-        $("#svg-rg-badge").textContent = d.resourceGroup || "rg-edge-camera-demo";
+        $("#svg-rg-text").textContent = d.resourceGroup || "rg-edge-camera-demo";
 
-        const pill = $("#live-pill");
-        const label = $("#live-label");
+        const dot = $("#live-dot");
+        const txt = $("#live-text");
         if (d.mode === "live" && d.authenticated) {
-          pill.className = "live-pill is-live";
-          label.textContent = `Live Azure · ${d.pollDurationMs || 0}ms`;
-          $("#env-poll").textContent = `Synced ${new Date(d.timestampUtc).toLocaleTimeString()}`;
+          dot.className = "dot live";
+          txt.textContent = `live · ${(d.pollDurationMs / 1000).toFixed(1)}s · ${new Date(d.timestampUtc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
         } else {
-          pill.className = "live-pill is-snapshot";
-          label.textContent = "Sandbox Snapshot";
-          $("#env-poll").textContent = "Offline fallback (start server.py)";
+          dot.className = "dot warn";
+          txt.textContent = "snapshot (start server.py)";
         }
 
-        // KPIs
-        const nodeVals = Object.values(d.nodes || {});
-        const healthyNodes = nodeVals.filter((n) => n.status === "healthy").length;
-        $("#kpi-nodes").textContent = `${healthyNodes}/${nodeVals.length}`;
-        $("#kpi-nodes-dot").className = `status-dot ${healthyNodes === nodeVals.length ? "dot-healthy" : "dot-degraded"}`;
+        const nodes = Object.values(d.nodes || {});
+        const okNodes = nodes.filter((n) => n.status === "healthy").length;
+        $("#meta-nodes").textContent = `${okNodes}/${nodes.length}`;
 
         const secVals = Object.values(d.security || {});
-        const passSec = secVals.filter(Boolean).length;
-        $("#kpi-sec").textContent = `${passSec}/${secVals.length}`;
-        $("#kpi-sec-dot").className = `status-dot ${passSec === secVals.length ? "dot-healthy" : "dot-degraded"}`;
-        $("#tab-sec-pill").textContent = `${passSec}/${secVals.length} Pass`;
-        $("#sec-audit-summary").textContent = `${passSec} / ${secVals.length} VERIFIED`;
-        $("#sec-audit-summary").className = `status-badge ${passSec === secVals.length ? "healthy" : "degraded"}`;
+        const okSec = secVals.filter(Boolean).length;
+        $("#meta-sec").textContent = `${okSec}/${secVals.length}`;
+        $("#tab-sec-count").textContent = `${okSec}/${secVals.length}`;
+        $("#audit-count").textContent = `${okSec} / ${secVals.length} verified`;
 
-        // Mini stepper
-        const stepper = $("#mini-stepper");
-        stepper.innerHTML = STAGES.map((st, idx) => {
-          const doneCount = st.tasks.filter((t) => appState.checks[t.id]).length;
-          const allDone = doneCount === st.tasks.length;
-          const cls = allDone ? "done" : (st.id === appState.activeStage ? "current" : "");
-          const sep = idx < STAGES.length - 1 ? `<span class="step-sep" aria-hidden="true"></span>` : "";
-          return `
-            <button class="mini-step ${cls}" data-jump-stage="${st.id}" title="Jump to Stage ${st.num}: ${escHtml(st.title)}">
-              <span class="step-num">${allDone ? "✓" : st.num}</span>
-              <span>${escHtml(st.short)}</span>
-            </button>${sep}
-          `;
+        let total = 0, done = 0;
+        STAGES.forEach((s) => s.tasks.forEach((t) => { total++; if (state.checks[t.id]) done++; }));
+        $("#tab-rb-count").textContent = `${done}/${total}`;
+
+        $("#stage-steps").innerHTML = STAGES.map((s) => {
+          const sd = s.tasks.filter((t) => state.checks[t.id]).length;
+          const all = sd === s.tasks.length;
+          const cls = all ? "done" : (s.id === state.stage ? "current" : "");
+          return `<button class="stage-step ${cls}" data-jump="${s.id}"><span class="num">${all ? "✓" : `0${s.num}`}</span><span>${esc(s.short)}</span></button>`;
         }).join("");
 
-        $$("[data-jump-stage]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            appState.activeStage = btn.dataset.jumpStage;
-            switchView("roadmap");
-            renderRoadmap();
-            renderChrome();
-          });
-        });
+        $$("[data-jump]").forEach((b) => b.addEventListener("click", () => {
+          state.stage = b.dataset.jump;
+          setView("runbook");
+          renderRunbook();
+          renderHeaderAndRibbon();
+        }));
 
-        // Raw telemetry drawer
         $("#raw-json").textContent = JSON.stringify(d, null, 2);
       }
 
-      // ── Render SVG Architecture Map & Docked Inspector ─────────────────
-      function renderArchitecture() {
-        const d = appState.data;
-        const svg = $("#arch-svg");
-        const mode = appState.focusMode;
+      function renderTopology() {
+        const d = state.data;
+        const svg = $("#schematic-svg");
+        const mode = state.focus;
 
-        svg.classList.toggle("mode-security", mode === "security");
+        svg.classList.toggle("show-security", mode === "security");
+        $("#sec-strip").classList.toggle("highlight", mode === "security");
 
-        // Update live node badges & sublabels
+        // Update live text inside SVG nodes
         for (const [id, info] of Object.entries(d.nodes || {})) {
-          const bg = svg.querySelector(`[data-badge-bg="${id}"]`);
-          const txt = svg.querySelector(`[data-badge-txt="${id}"]`);
-          const status = info.status || "healthy";
-          if (bg && txt) {
-            const bgFill = status === "healthy" ? "var(--success-soft)" : (status === "degraded" ? "var(--warning-soft)" : "var(--danger-soft)");
-            const txtFill = status === "healthy" ? "var(--cp-success)" : (status === "degraded" ? "var(--cp-warning)" : "var(--cp-danger)");
-            bg.setAttribute("fill", bgFill);
-            txt.setAttribute("fill", txtFill);
-            txt.textContent = info.badge || status.toUpperCase();
+          const stEl = svg.querySelector(`[data-state="${id}"]`);
+          const barEl = svg.querySelector(`[data-bar="${id}"]`);
+          const st = info.status || "healthy";
+          const color = st === "healthy" ? "var(--cp-success)" : (st === "degraded" ? "var(--cp-warning)" : "var(--cp-danger)");
+          if (stEl) {
+            stEl.textContent = (info.badge || st).toLowerCase();
+            stEl.setAttribute("fill", color);
+          }
+          if (barEl && (st !== "healthy" || (id !== "dps-fallback" && id !== "iot-hub"))) {
+            barEl.setAttribute("fill", color);
           }
         }
 
-        const gwM = d.nodes?.["edge-gateway"]?.metrics || {};
-        if (gwM["VM Name"]) {
-          $("#svg-gw-sub").textContent = `${gwM["VM Name"]} · ${(gwM["Size"] || "").replace("Standard_", "")}`;
-        }
-        const aioM = d.nodes?.["aio-media"]?.metrics || {};
-        if (aioM["AIO Instance"] && aioM["AIO Instance"] !== "—") {
-          $("#svg-aio-sub").textContent = `AIO: ${aioM["AIO Instance"]}`;
-        }
-        const clM = d.nodes?.["azure-cloud"]?.metrics || {};
-        if (clM["Arc Status"]) {
-          $("#svg-arc-ver").textContent = clM["Arc Status"];
-        }
-        const dpsM = d.nodes?.["dps-fallback"]?.metrics || {};
-        if (dpsM["Identity"]) {
-          $("#svg-dps-sub").textContent = `MI: ${dpsM["Identity"]}`;
+        const gw = d.nodes?.["edge-gateway"]?.metrics || {};
+        if (gw["VM Name"]) $("#svg-gw-id").textContent = `${gw["VM Name"]} · ${gw["Private IP"] || "private"}`;
+        if (gw["K3s Version"] && gw["K3s Version"] !== "—") {
+          $("#svg-gw-ver").textContent = `K3s ${gw["K3s Version"]} · Arc ${gw["Arc Agent"] || ""}`;
         }
 
-        // Security overlay live checkmarks
+        const aio = d.nodes?.["aio-media"]?.metrics || {};
+        if (aio["AIO Instance"] && aio["AIO Instance"] !== "—") {
+          $("#svg-aio-id").textContent = `${aio["AIO Instance"]} · v${aio["AIO Version"] || ""}`;
+        }
+
+        const cl = d.nodes?.["azure-cloud"]?.metrics || {};
+        if (cl["Arc Cluster"] && cl["Arc Cluster"] !== "—") $("#svg-arc-id").textContent = cl["Arc Cluster"];
+        if (cl["Arc Status"] && cl["Arc Status"] !== "—") $("#svg-arc-st").textContent = cl["Arc Status"];
+        if (cl["Storage Account"] && cl["Storage Account"] !== "—") $("#svg-st-id").textContent = cl["Storage Account"];
+        if (cl["Event Hubs"] && cl["Event Hubs"] !== "—") $("#svg-eh-id").textContent = cl["Event Hubs"].split(" ")[0];
+
+        const dps = d.nodes?.["dps-fallback"]?.metrics || {};
+        if (dps["DPS Name"] && dps["DPS Name"] !== "—") $("#svg-dps-id").textContent = dps["DPS Name"];
+
+        const hub = d.nodes?.["iot-hub"]?.metrics || {};
+        if (hub["IoT Hub"] && hub["IoT Hub"] !== "—") $("#svg-hub-id").textContent = hub["IoT Hub"];
+
+        // Focus dimming & selection
+        svg.querySelectorAll(".sch-node").forEach((el) => {
+          el.classList.toggle("selected", el.dataset.node === state.node);
+          const p = el.dataset.path;
+          const dim = (mode === "primary" && p === "fallback") || (mode === "fallback" && p === "primary");
+          el.classList.toggle("dimmed", dim);
+        });
+
+        svg.querySelectorAll(".sch-wire").forEach((el) => {
+          const p = el.dataset.path;
+          el.classList.toggle("dimmed", (mode === "primary" && p === "fallback") || (mode === "fallback" && p === "primary"));
+        });
+
+        svg.querySelectorAll(".sch-lane-label").forEach((el) => {
+          const l = el.dataset.lane;
+          el.classList.toggle("dimmed", (mode === "primary" && l === "fallback") || (mode === "fallback" && l === "primary"));
+        });
+
+        // Bottom 6-column Security Strip
         const sec = d.security || {};
-        $("#sec-ov-synthetic").textContent = `${sec.syntheticDataOnly ? "✓" : "!"} SYNTHETIC ONLY`;
-        $("#sec-ov-nopub").textContent = `${sec.noPublicVmIp ? "✓" : "!"} NO PUBLIC VM IP`;
-        $("#sec-ov-noinb").textContent = `${sec.noInboundSshRdp ? "✓" : "!"} 0 INBOUND PORTS`;
-        $("#sec-ov-blob").textContent = `${sec.anonymousBlobOff ? "✓" : "!"} ANON BLOB OFF`;
-        $("#sec-ov-dpsmi").textContent = `${sec.dpsManagedIdentity ? "✓" : "!"} DPS MI RBAC`;
-        $("#sec-ov-localauth").textContent = `${sec.iotHubDisableLocalAuth ? "✓" : "!"} LOCAL AUTH OFF`;
-
-        // Dimming & selection
-        svg.querySelectorAll(".svg-node").forEach((el) => {
-          const nid = el.dataset.node;
-          const npath = el.dataset.path;
-          el.classList.toggle("selected", nid === appState.selectedNode);
-          let dim = false;
-          if (mode === "primary" && npath === "fallback") dim = true;
-          if (mode === "fallback" && npath === "primary") dim = true;
-          el.classList.toggle("dimmed", dim);
-        });
-
-        svg.querySelectorAll(".svg-link-group").forEach((el) => {
-          const lpath = el.dataset.path;
-          let dim = false;
-          if (mode === "primary" && lpath === "fallback") dim = true;
-          if (mode === "fallback" && lpath === "primary") dim = true;
-          el.classList.toggle("dimmed", dim);
-        });
-
-        svg.querySelectorAll(".svg-lane").forEach((el) => {
-          const lane = el.dataset.lane;
-          let dim = false;
-          if (mode === "primary" && lane === "fallback") dim = true;
-          if (mode === "fallback" && lane === "primary") dim = true;
-          el.classList.toggle("dimmed", dim);
-        });
-
-        // Footer note
-        const errs = d.errors || [];
-        if (d.mode === "live" && errs.length === 0) {
-          $("#canvas-status-note").textContent = `Live Azure feed active (${d.subscriptionName}) — 0 CLI errors.`;
-        } else if (d.mode === "live") {
-          $("#canvas-status-note").textContent = `Live feed active with ${errs.length} partial warning(s) — open Diagnostics raw payload for details.`;
-        } else {
-          $("#canvas-status-note").textContent = "Showing verified Sandbox Snapshot. Run dashboard/server.py locally for live Azure CLI polling.";
-        }
+        $("#sec-strip").innerHTML = SEC_CONTROLS.map((c) => {
+          const ok = !!sec[c.key];
+          return `
+            <div class="sec-cell">
+              <span class="sec-cell-k">${esc(c.short)}</span>
+              <span class="sec-cell-v ${ok ? "ok" : "warn"}">${ok ? esc(c.valOk) : "check"}</span>
+            </div>`;
+        }).join("");
 
         renderInspector();
       }
 
       function renderInspector() {
-        const id = appState.selectedNode;
+        const id = state.node;
         const meta = NODE_META[id] || NODE_META["aio-media"];
-        const live = appState.data.nodes?.[id] || { status: "healthy", badge: "READY", metrics: {} };
+        const live = state.data.nodes?.[id] || { status: "healthy", badge: "ready", metrics: {} };
+        const st = live.status || "healthy";
 
-        $("#insp-kicker").textContent = meta.kicker;
         $("#insp-title").textContent = meta.title;
         $("#insp-desc").textContent = meta.desc;
         $("#insp-today").textContent = meta.today;
         $("#insp-day1").textContent = meta.day1;
         $("#insp-cmd").textContent = meta.cmd;
 
-        const badge = $("#insp-badge");
-        badge.textContent = live.badge || live.status;
-        badge.className = `status-badge ${live.status || "healthy"}`;
+        const stEl = $("#insp-state");
+        stEl.className = `insp-state ${st}`;
+        stEl.innerHTML = `<span class="dot ${st === "healthy" ? "live" : (st === "degraded" ? "warn" : "fail")}"></span>${esc((live.badge || st).toLowerCase())}`;
 
-        const list = $("#insp-metrics");
-        list.innerHTML = Object.entries(live.metrics || {})
-          .map(
-            ([k, v]) => `
-            <div class="metric-row">
-              <span class="metric-key">${escHtml(k)}</span>
-              <span class="metric-val">${escHtml(v)}</span>
-            </div>`
-          )
+        $("#insp-metrics").innerHTML = Object.entries(live.metrics || {})
+          .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`)
           .join("");
       }
 
-      // ── Render Onboarding Roadmap ──────────────────────────────────────
-      function renderRoadmap() {
-        let totalTasks = 0;
-        let doneTasks = 0;
-        for (const s of STAGES) {
-          for (const t of s.tasks) {
-            totalTasks++;
-            if (appState.checks[t.id]) doneTasks++;
-          }
-        }
-        const pct = Math.round((doneTasks / totalTasks) * 100);
-        $("#roadmap-pct").textContent = `${pct}% (${doneTasks} / ${totalTasks} tasks)`;
-        $("#roadmap-fill").style.width = `${pct}%`;
+      function renderRunbook() {
+        let total = 0, done = 0;
+        STAGES.forEach((s) => s.tasks.forEach((t) => { total++; if (state.checks[t.id]) done++; }));
+        $("#rb-pct").textContent = `${done} / ${total}`;
+        $("#rb-bar-fill").style.width = `${Math.round((done / total) * 100)}%`;
 
-        // Stage rail
-        const rail = $("#stage-rail");
-        rail.innerHTML = STAGES.map((s) => {
-          const sDone = s.tasks.filter((t) => appState.checks[t.id]).length;
-          const isComplete = sDone === s.tasks.length;
-          const tagClass = isComplete ? "done" : (s.status === "next" ? "next" : "planned");
-          const tagLabel = isComplete ? "Done" : (s.status === "next" ? "Next · Day 1" : `Stage ${s.num}`);
+        const st = STAGES.find((s) => s.id === state.stage) || STAGES[1];
+        const stDone = st.tasks.filter((t) => state.checks[t.id]).length;
+        $("#rb-stage-meta").textContent = `Stage ${st.num} of ${STAGES.length} · ${stDone}/${st.tasks.length} steps complete`;
+        $("#rb-title").textContent = st.title;
+        $("#rb-summary").textContent = st.summary;
+
+        $("#rb-tasks").innerHTML = st.tasks.map((t) => {
+          const c = !!state.checks[t.id];
           return `
-            <button class="stage-tile ${s.id === appState.activeStage ? "active" : ""}" data-stage="${s.id}">
-              <div class="stage-tile-top">
-                <span class="kicker">Stage ${s.num}</span>
-                <span class="stage-tag ${tagClass}">${tagLabel}</span>
+            <div class="task-row ${c ? "done" : ""}" data-tid="${t.id}" role="checkbox" aria-checked="${c}" tabindex="0">
+              <div class="chk">${c ? "✓" : ""}</div>
+              <div>
+                <div class="task-name">${esc(t.title)}</div>
+                <div class="task-note">${esc(t.note)}</div>
               </div>
-              <div class="stage-tile-title">${escHtml(s.short)}</div>
-              <div class="stage-tile-meta">${sDone} / ${s.tasks.length} steps complete</div>
-            </button>
-          `;
+              <div class="task-meta">${esc(t.owner)} · ${esc(t.time)}</div>
+            </div>`;
         }).join("");
 
-        rail.querySelectorAll("[data-stage]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            appState.activeStage = btn.dataset.stage;
-            renderRoadmap();
-            renderChrome();
-          });
-        });
-
-        // Active stage detail
-        const st = STAGES.find((s) => s.id === appState.activeStage) || STAGES[1];
-        const stDone = st.tasks.filter((t) => appState.checks[t.id]).length;
-        const stAllDone = stDone === st.tasks.length;
-
-        $("#stage-kicker").textContent = `Stage ${st.num} · ${st.phase}`;
-        $("#stage-title").textContent = st.title;
-        $("#stage-summary").textContent = st.summary;
-        const stTag = $("#stage-status-tag");
-        stTag.textContent = stAllDone ? "Completed" : (st.status === "next" ? "Next Up" : `${stDone}/${st.tasks.length} Done`);
-        stTag.className = `stage-tag ${stAllDone ? "done" : (st.status === "next" ? "next" : "planned")}`;
-
-        // Checklist items
-        const list = $("#stage-tasks");
-        list.innerHTML = st.tasks
-          .map((t) => {
-            const checked = !!appState.checks[t.id];
-            return `
-              <div class="task-item ${checked ? "checked" : ""}" data-task="${t.id}" role="checkbox" aria-checked="${checked}" tabindex="0">
-                <div class="task-check" aria-hidden="true">${checked ? "✓" : ""}</div>
-                <div class="task-body">
-                  <div class="task-title">${escHtml(t.title)}</div>
-                  <div class="task-detail">${escHtml(t.detail)}</div>
-                  <div class="task-tags">
-                    <span class="micro-tag">${escHtml(t.owner)}</span>
-                    <span class="micro-tag">${escHtml(t.time)}</span>
-                  </div>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
-
-        list.querySelectorAll("[data-task]").forEach((item) => {
-          const toggle = () => {
-            const tid = item.dataset.task;
-            appState.checks[tid] = !appState.checks[tid];
+        $$("[data-tid]").forEach((row) => {
+          const flip = () => {
+            const tid = row.dataset.tid;
+            state.checks[tid] = !state.checks[tid];
             saveChecks();
-            renderRoadmap();
-            renderChrome();
+            renderRunbook();
+            renderHeaderAndRibbon();
           };
-          item.addEventListener("click", toggle);
-          item.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              toggle();
-            }
-          });
+          row.addEventListener("click", flip);
+          row.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } });
         });
 
-        // Stage commands
-        $("#stage-runbook-note").textContent = st.runbookNote;
-        const cmdWrap = $("#stage-commands");
-        cmdWrap.innerHTML = st.commands
-          .map(
-            (c, i) => `
-            <div class="cmd-block" style="margin-top:${i === 0 ? "0" : "10px"};">
-              <div class="cmd-head">
-                <span>${escHtml(c.label)}</span>
-                <button class="btn" style="padding:2px 8px;font-size:11px;" data-copy-stage-cmd="${i}">Copy</button>
-              </div>
-              <pre class="cmd-code">${escHtml(c.code)}</pre>
-            </div>`
-          )
-          .join("");
+        $("#rb-commands").innerHTML = st.commands.map((c, i) => `
+          <div>
+            <div class="code-header">
+              <span style="font-size:12px;color:var(--cp-text-muted);">${esc(c.label)}</span>
+              <button class="hdr-action" data-copy-rb="${i}">Copy</button>
+            </div>
+            <pre class="code-box">${esc(c.code)}</pre>
+          </div>`).join("");
 
-        cmdWrap.querySelectorAll("[data-copy-stage-cmd]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const idx = Number(btn.dataset.copyStageCmd);
-            copyText(st.commands[idx].code, "Command copied");
-          });
-        });
+        $$("[data-copy-rb]").forEach((b) => b.addEventListener("click", () => {
+          copy(st.commands[Number(b.dataset.copyRb)].code, "Command copied");
+        }));
       }
 
-      // ── Render Live Diagnostics & Security Table ───────────────────────
-      function renderSecurityAudit() {
-        const sec = appState.data.security || {};
-        $("#sec-audit-body").innerHTML = SECURITY_ROWS.map((r) => {
-          const ok = !!sec[r.key];
+      function renderDiagnostics() {
+        const sec = state.data.security || {};
+        $("#audit-tbody").innerHTML = SEC_CONTROLS.map((c) => {
+          const ok = !!sec[c.key];
           return `
             <tr>
-              <td><strong>${escHtml(r.name)}</strong></td>
-              <td class="mono" style="font-size:12px;">${escHtml(r.target)}</td>
-              <td class="muted">${escHtml(r.mechanism)}</td>
-              <td><span class="status-badge ${ok ? "healthy" : "degraded"}">${ok ? "PASS" : "CHECK"}</span></td>
-            </tr>
-          `;
+              <td><strong>${esc(c.name)}</strong></td>
+              <td class="mono" style="font-size:11.5px;">${esc(c.resource)}</td>
+              <td style="color:var(--cp-text-muted);">${esc(c.mech)}</td>
+              <td style="text-align:right;" class="${ok ? "pass-txt" : "warn-txt"}">${ok ? "PASS" : "CHECK"}</td>
+            </tr>`;
         }).join("");
-      }
 
-      function renderProbes(probePayload) {
-        const list = $("#probe-list");
-        if (!probePayload || !probePayload.probes) {
-          const eps = appState.data.endpoints || {};
-          const placeholder = [
-            { label: "Azure Resource Manager", host: "management.azure.com", category: "Control Plane" },
-            { label: "Microsoft Container Registry", host: "mcr.microsoft.com", category: "AIO Images" },
-            { label: "Arc K8s Data Plane (East US 2)", host: "eastus2.dp.kubernetesconfiguration.azure.com", category: "Azure Arc" },
-            { label: "DPS Global Endpoint", host: "global.azure-devices-provisioning.net", category: "DPS Fallback" },
-            ...(eps.iotHub ? [{ label: "Sandbox IoT Hub", host: eps.iotHub, category: "DPS Fallback" }] : []),
-            ...(eps.storage ? [{ label: "Sandbox Blob Storage", host: eps.storage, category: "Cloud Ingest" }] : []),
-            ...(eps.eventHubs ? [{ label: "Sandbox Event Hubs", host: eps.eventHubs, category: "Cloud Ingest" }] : []),
+        const tbody = $("#probe-tbody");
+        if (!state.probes) {
+          const eps = state.data.endpoints || {};
+          const list = [
+            { label: "Azure Resource Manager", host: "management.azure.com" },
+            { label: "Microsoft Container Registry", host: "mcr.microsoft.com" },
+            { label: "Arc K8s Data Plane (eastus2)", host: "eastus2.dp.kubernetesconfiguration.azure.com" },
+            { label: "DPS Global Endpoint", host: "global.azure-devices-provisioning.net" },
+            ...(eps.iotHub ? [{ label: "Sandbox IoT Hub", host: eps.iotHub }] : []),
+            ...(eps.storage ? [{ label: "Sandbox Blob Storage", host: eps.storage }] : []),
+            ...(eps.eventHubs ? [{ label: "Sandbox Event Hubs", host: eps.eventHubs }] : []),
           ];
-          list.innerHTML = placeholder
-            .map(
-              (p) => `
-              <div class="probe-row">
-                <div>
-                  <div class="probe-name">${escHtml(p.label)}</div>
-                  <div class="probe-host">${escHtml(p.host)}:443</div>
-                </div>
-                <div class="latency-bar-wrap">
-                  <div class="latency-track"><div class="latency-fill" style="width:0%;"></div></div>
-                  <span class="latency-val muted">—</span>
-                </div>
-                <span class="micro-tag">${escHtml(p.category)}</span>
-              </div>`
-            )
-            .join("");
+          tbody.innerHTML = list.map((p) => `
+            <tr>
+              <td><div>${esc(p.label)}</div><div class="mono" style="font-size:11px;color:var(--cp-text-muted);">${esc(p.host)}:443</div></td>
+              <td class="mono" style="font-size:11.5px;color:var(--cp-text-muted);">—</td>
+              <td><div class="lat-cell"><div class="lat-track"><div class="lat-fill" style="width:0%;"></div></div><span class="lat-num" style="color:var(--cp-text-muted);">—</span></div></td>
+              <td style="text-align:right;color:var(--cp-text-muted);" class="mono">idle</td>
+            </tr>`).join("");
           return;
         }
 
-        $("#probe-ts").textContent = `Probed ${new Date(probePayload.timestampUtc).toLocaleTimeString()}`;
-        const maxMs = Math.max(250, ...probePayload.probes.map((p) => p.latencyMs || 0));
-        list.innerHTML = probePayload.probes
-          .map((p) => {
-            const pct = p.ok ? Math.min(100, Math.max(8, Math.round((p.latencyMs / maxMs) * 100))) : 100;
-            const fillCls = !p.ok ? "fail" : (p.latencyMs > 300 ? "slow" : "");
-            return `
-              <div class="probe-row">
-                <div>
-                  <div class="probe-name">${escHtml(p.label)}</div>
-                  <div class="probe-host">${escHtml(p.host)}:443${p.tlsVersion ? ` · ${escHtml(p.tlsVersion)}` : ""}</div>
-                </div>
-                <div class="latency-bar-wrap">
-                  <div class="latency-track"><div class="latency-fill ${fillCls}" style="width:${pct}%;"></div></div>
-                  <span class="latency-val">${p.ok ? `${p.latencyMs}ms` : "FAIL"}</span>
-                </div>
-                <span class="status-badge ${p.ok ? "healthy" : "offline"}">${p.ok ? "443 OK" : "BLOCKED"}</span>
-              </div>
-            `;
-          })
-          .join("");
+        const probes = state.probes.probes || [];
+        $("#probe-ts").textContent = new Date(state.probes.timestampUtc).toLocaleTimeString();
+        const maxMs = Math.max(250, ...probes.map((p) => p.latencyMs || 0));
+        tbody.innerHTML = probes.map((p) => {
+          const pct = p.ok ? Math.min(100, Math.max(6, Math.round((p.latencyMs / maxMs) * 100))) : 100;
+          const cls = !p.ok ? "fail" : (p.latencyMs > 300 ? "slow" : "");
+          return `
+            <tr>
+              <td><div>${esc(p.label)}</div><div class="mono" style="font-size:11px;color:var(--cp-text-muted);">${esc(p.host)}:443</div></td>
+              <td class="mono" style="font-size:11.5px;color:var(--cp-text-muted);">${esc(p.tlsVersion || "—")}</td>
+              <td><div class="lat-cell"><div class="lat-track"><div class="lat-fill ${cls}" style="width:${pct}%;"></div></div><span class="lat-num">${p.ok ? `${p.latencyMs}ms` : "err"}</span></div></td>
+              <td style="text-align:right;" class="${p.ok ? "pass-txt" : "warn-txt"}">${p.ok ? "OK" : "FAIL"}</td>
+            </tr>`;
+        }).join("");
       }
 
-      // ── Live Bridge API Actions ────────────────────────────────────────
       async function pollStatus(force = false) {
-        const btn = $("#btn-refresh");
-        btn.disabled = true;
+        $("#btn-refresh").disabled = true;
         try {
-          const res = await fetch(`${API_BASE}/api/status${force ? "?force=1" : ""}`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          appState.data = data;
-          if (force) showToast("Live Azure telemetry refreshed");
+          const r = await fetch(`${API_BASE}/api/status${force ? "?force=1" : ""}`, { cache: "no-store" });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          state.data = await r.json();
+          if (force) toast("Live Azure telemetry refreshed");
         } catch (_) {
-          appState.data = { ...SNAPSHOT_DATA, mode: "snapshot", authenticated: false };
+          state.data = { ...SNAPSHOT, mode: "snapshot", authenticated: false };
         } finally {
-          btn.disabled = false;
-          appState.countdown = 30;
-          renderChrome();
-          renderArchitecture();
-          renderSecurityAudit();
-          if (!appState.probes) renderProbes(null);
+          $("#btn-refresh").disabled = false;
+          state.countdown = 30;
+          renderHeaderAndRibbon();
+          renderTopology();
+          renderDiagnostics();
         }
       }
 
-      async function runEgressProbes() {
-        switchView("diagnostics");
-        const term = $("#diag-terminal");
-        const btn = $("#diag-btn-egress");
-        btn.disabled = true;
-        $("#term-title").textContent = "Outbound TCP 443 TLS Probes";
-        term.textContent = "Probing TLS 443 handshakes across Azure control plane, MCR, Arc, DPS, IoT Hub, Storage, and Event Hubs…";
+      async function runProbes() {
+        setView("telemetry");
+        const out = $("#console-out");
+        $("#diag-btn-probe").disabled = true;
+        $("#console-title").textContent = "Outbound TCP 443 TLS probes";
+        out.textContent = "Probing TLS handshakes on port 443…";
         try {
-          const res = await fetch(`${API_BASE}/api/egress-check`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const payload = await res.json();
-          appState.probes = payload;
-          renderProbes(payload);
-          const lines = payload.probes.map(
-            (p) => `${p.ok ? "[PASS]" : "[FAIL]"} ${p.host}:443  (${p.latencyMs}ms)  ${p.tlsVersion || p.error}`
-          );
-          term.textContent = `=== TCP 443 EGRESS PROBE (${payload.timestampUtc}) ===\n${lines.join("\n")}\n\nSummary: ${payload.ok ? "All endpoints reachable over outbound TCP 443." : "One or more endpoints blocked — consider Fallback path."}`;
-          showToast(payload.ok ? "All TCP 443 probes passed" : "Some probes failed");
-        } catch (err) {
-          term.textContent = `Local live bridge (127.0.0.1:8787) unavailable.\nStart it with:\n  RESOURCE_GROUP=rg-edge-camera-demo python3 dashboard/server.py\n\nError: ${err.message}`;
+          const r = await fetch(`${API_BASE}/api/egress-check`, { cache: "no-store" });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const payload = await r.json();
+          state.probes = payload;
+          renderDiagnostics();
+          out.textContent = payload.probes.map((p) => `${p.ok ? "PASS" : "FAIL"}  ${String(p.latencyMs).padStart(4)}ms  ${(p.tlsVersion || "err").padEnd(7)}  ${p.host}:443`).join("\n");
+          toast(payload.ok ? "All TCP 443 probes passed" : "Some probes failed");
+        } catch (e) {
+          out.textContent = `Local bridge (127.0.0.1:8787) unavailable.\nRun: RESOURCE_GROUP=rg-edge-camera-demo python3 dashboard/server.py\n\n${e.message}`;
         } finally {
-          btn.disabled = false;
+          $("#diag-btn-probe").disabled = false;
         }
       }
 
-      async function pullPodLogs() {
-        switchView("diagnostics");
-        const term = $("#diag-terminal");
-        const btn = $("#diag-btn-logs");
-        btn.disabled = true;
-        $("#term-title").textContent = "Private Edge VM · K3s & Media Connector Logs";
-        term.textContent = "Executing `az vm run-command invoke` on private Edge VM (typically takes 10–25s)…";
+      async function fetchLogs() {
+        setView("telemetry");
+        const out = $("#console-out");
+        $("#diag-btn-logs").disabled = true;
+        $("#console-title").textContent = "Private Edge VM · K3s & Media Connector logs";
+        out.textContent = "Running az vm run-command invoke on private Edge VM (10–25s)…";
         try {
-          const res = await fetch(`${API_BASE}/api/logs`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const payload = await res.json();
-          term.textContent = `[${payload.timestampUtc}] Status: ${payload.ok ? "OK" : "ERROR"}\n\n${payload.output || "(no output)"}`;
-          showToast(payload.ok ? "Edge pod logs retrieved" : "Pod log fetch returned an error");
-        } catch (err) {
-          term.textContent = `Local live bridge (127.0.0.1:8787) unavailable.\nStart dashboard/server.py to pull live K3s pod logs.\n\nError: ${err.message}`;
+          const r = await fetch(`${API_BASE}/api/logs`, { cache: "no-store" });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const payload = await r.json();
+          out.textContent = `[${payload.timestampUtc}]\n\n${payload.output || "(no output)"}`;
+          toast(payload.ok ? "Pod logs fetched" : "Log fetch returned error");
+        } catch (e) {
+          out.textContent = `Local bridge unavailable.\n${e.message}`;
         } finally {
-          btn.disabled = false;
+          $("#diag-btn-logs").disabled = false;
         }
       }
 
-      async function testDpsFallback() {
-        switchView("diagnostics");
-        const term = $("#diag-terminal");
-        const btn = $("#diag-btn-dps");
-        btn.disabled = true;
-        $("#term-title").textContent = "Live DPS Enrollment + IoT Hub TCP 443 Heartbeat";
-        term.textContent = "Running simulate-dps-gateway.py against DPS global endpoint over outbound TCP 443…";
+      async function testDps() {
+        setView("telemetry");
+        const out = $("#console-out");
+        $("#diag-btn-dps").disabled = true;
+        $("#console-title").textContent = "DPS enrollment + IoT Hub TCP 443 heartbeat";
+        out.textContent = "Executing simulate-dps-gateway.py over outbound TCP 443…";
         try {
-          const res = await fetch(`${API_BASE}/api/test-dps`, { method: "POST" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const payload = await res.json();
-          term.textContent = `[${payload.timestampUtc}] DPS Test: ${payload.ok ? "SUCCESS" : "FAILED"}\n\n${payload.output || "(no output)"}`;
-          showToast(payload.ok ? "DPS TCP 443 heartbeat succeeded" : "DPS test failed");
-        } catch (err) {
-          term.textContent = `Local live bridge (127.0.0.1:8787) unavailable.\nStart dashboard/server.py to run live DPS enrollment tests.\n\nError: ${err.message}`;
+          const r = await fetch(`${API_BASE}/api/test-dps`, { method: "POST" });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const payload = await r.json();
+          out.textContent = `[${payload.timestampUtc}]\n\n${payload.output || "(no output)"}`;
+          toast(payload.ok ? "DPS TCP 443 heartbeat OK" : "DPS test failed");
+        } catch (e) {
+          out.textContent = `Local bridge unavailable.\n${e.message}`;
         } finally {
-          btn.disabled = false;
+          $("#diag-btn-dps").disabled = false;
         }
       }
 
-      // ── Event Wiring ───────────────────────────────────────────────────
-      $$(".nav-tab").forEach((btn) => {
-        btn.addEventListener("click", () => switchView(btn.dataset.view));
-      });
+      // Wire events
+      $$(".tab").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+      $$("#focus-controls .seg-btn").forEach((b) => b.addEventListener("click", () => {
+        state.focus = b.dataset.focus;
+        $$("#focus-controls .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+        renderTopology();
+      }));
+      $$("#schematic-svg .sch-node").forEach((n) => n.addEventListener("click", () => {
+        state.node = n.dataset.node;
+        renderTopology();
+      }));
 
-      $$("#path-filters .filter-pill").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          appState.focusMode = btn.dataset.focus;
-          $$("#path-filters .filter-pill").forEach((p) => p.classList.toggle("active", p === btn));
-          renderArchitecture();
-        });
-      });
-
-      $$("#arch-svg .svg-node").forEach((node) => {
-        node.addEventListener("click", () => {
-          appState.selectedNode = node.dataset.node;
-          renderArchitecture();
-        });
-      });
-
-      $("#btn-copy-cmd").addEventListener("click", () => {
-        copyText($("#insp-cmd").textContent, "Verification command copied");
-      });
-
-      $("#btn-open-next-stage").addEventListener("click", () => {
-        appState.activeStage = "stage-2";
-        switchView("roadmap");
-        renderRoadmap();
-        renderChrome();
-      });
-
-      $("#btn-open-diag").addEventListener("click", () => switchView("diagnostics"));
+      $("#btn-copy-cmd").addEventListener("click", () => copy($("#insp-cmd").textContent, "Command copied"));
+      $("#btn-jump-stage2").addEventListener("click", () => { state.stage = "s2"; setView("runbook"); renderRunbook(); renderHeaderAndRibbon(); });
       $("#btn-refresh").addEventListener("click", () => pollStatus(true));
-
       $("#btn-theme").addEventListener("click", () => {
         const cur = document.documentElement.getAttribute("data-theme") || "light";
         document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
       });
-
       $("#btn-reset-checks").addEventListener("click", () => {
-        appState.checks = defaultChecks();
+        state.checks = defChecks();
         saveChecks();
-        renderRoadmap();
-        renderChrome();
-        showToast("Checklist reset to current sandbox state");
+        renderRunbook();
+        renderHeaderAndRibbon();
+        toast("Checklist reset");
       });
 
-      $("#quick-egress").addEventListener("click", runEgressProbes);
-      $("#quick-logs").addEventListener("click", pullPodLogs);
-      $("#quick-dps").addEventListener("click", testDpsFallback);
-      $("#diag-btn-egress").addEventListener("click", runEgressProbes);
-      $("#diag-btn-logs").addEventListener("click", pullPodLogs);
-      $("#diag-btn-dps").addEventListener("click", testDpsFallback);
+      $("#quick-probe").addEventListener("click", runProbes);
+      $("#quick-logs").addEventListener("click", fetchLogs);
+      $("#quick-dps").addEventListener("click", testDps);
+      $("#diag-btn-probe").addEventListener("click", runProbes);
+      $("#diag-btn-logs").addEventListener("click", fetchLogs);
+      $("#diag-btn-dps").addEventListener("click", testDps);
+      $("#btn-copy-out").addEventListener("click", () => copy($("#console-out").textContent, "Output copied"));
+      $("#btn-clear-out").addEventListener("click", () => { $("#console-out").textContent = ""; });
 
-      $("#btn-copy-term").addEventListener("click", () => {
-        copyText($("#diag-terminal").textContent, "Console output copied");
-      });
-      $("#btn-clear-term").addEventListener("click", () => {
-        $("#diag-terminal").textContent = "Console cleared.";
-      });
-
-      // Auto-poll countdown
       setInterval(() => {
-        appState.countdown -= 1;
-        if (appState.countdown <= 0) {
-          appState.countdown = 30;
-          pollStatus(false);
-        }
-        $("#kpi-refresh-cd").textContent = `${appState.countdown}s`;
+        state.countdown -= 1;
+        if (state.countdown <= 0) { state.countdown = 30; pollStatus(false); }
+        $("#meta-poll").textContent = `${state.countdown}s`;
       }, 1000);
 
-      // Initial render + immediate live poll
-      renderChrome();
-      renderArchitecture();
-      renderRoadmap();
-      renderSecurityAudit();
-      renderProbes(null);
+      renderHeaderAndRibbon();
+      renderTopology();
+      renderRunbook();
+      renderDiagnostics();
       pollStatus(false);
     })();
   </script>
