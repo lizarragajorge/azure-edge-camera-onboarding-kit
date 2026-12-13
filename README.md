@@ -38,6 +38,10 @@ azure-edge-camera-onboarding-kit/
 │   ├── site-config.env.example          # Per-site Wi-Fi & mode profile (never commit secrets)
 │   ├── first-boot-bootstrap.sh          # Idempotent systemd first-boot script
 │   └── README.md                        # Step-by-step USB creation & hardware checklist
+├── dashboard/
+│   ├── index.html                       # Interactive visual architecture, roadmap & live status UI
+│   ├── server.py                        # Zero-dependency localhost Azure CLI live bridge (127.0.0.1:8787)
+│   └── README.md                        # Dashboard usage guide
 ├── scripts/
 │   ├── preflight/
 │   │   ├── check-azure-egress.sh        # Zero-credential DNS + TLS 443 + proxy detector
@@ -85,7 +89,14 @@ RESOURCE_GROUP=rg-edge-camera-demo LOCATION=eastus2 ./scripts/azure/deploy-sandb
 RESOURCE_GROUP=rg-edge-camera-demo LOCATION=eastus2 ./scripts/azure/deploy-dps-fallback.sh
 ```
 
-### 4. Clean Up
+### 4. Launch the Live Architecture & Onboarding Dashboard
+
+```bash
+RESOURCE_GROUP=rg-edge-camera-demo python3 dashboard/server.py
+# Open http://127.0.0.1:8787
+```
+
+### 5. Clean Up
 
 ```bash
 RESOURCE_GROUP=rg-edge-camera-demo ./scripts/azure/teardown-sandbox.sh
