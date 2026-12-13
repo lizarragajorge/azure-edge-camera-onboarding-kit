@@ -1,0 +1,28 @@
+# Local secrets and site-specific configs (never commit)
+*.env
+!*.env.example
+site-config.env
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+kubeconfig*
+.azure-sandbox-state
+
+# Local captures / media artifacts
+captures/
+*.jpg
+*.jpeg
+*.mp4
+*.mkv
+*.ts
+!docs/diagrams/*.png
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.venv/

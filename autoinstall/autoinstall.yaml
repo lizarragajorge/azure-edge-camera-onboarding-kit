@@ -1,0 +1,97 @@
+#cloud-config
+# Unattended Ubuntu Server 24.04 LTS (amd64) Autoinstall template for industrial x86 edge gateways.
+# Designed for outbound-only Wi-Fi / LAN deployments with zero static Azure credentials baked into the USB image.
+#
+# Before imaging:
+#   1. Replace the placeholder password hash and SSH public key below.
+#   2. Copy this file to the root of a FAT32 partition labeled CIDATA (alongside an empty `meta-data` file)
+#      or embed it into a custom Ubuntu 24.04 Autoinstall USB.
+#   3. Place a separate per-site `site-config.env` on a staging USB or inject at first boot — never commit secrets.
+
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+
+  identity:
+    hostname: edge-gw-01
+    username: edgeadmin
+    # Generate with: openssl passwd -6 'YourTemporaryStagingPassword'
+    password: "$6$REPLACE_WITH_SHA512_PASSWORD_HASH"
+
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIREPLACE_WITH_YOUR_PUBLIC_KEY edge-staging"
+
+  # Storage: automatically selects the largest internal non-USB disk (NVMe / SATA / CFast).
+  # On industrial gateways with multiple drives, verify lsblk on one sample unit first.
+  storage:
+    layout:
+      name: lvm
+      sizing-policy: all
+      match:
+        ssd: true
+
+  # Keep installation offline-capable; Wi-Fi profile is applied on first boot from /etc/edge-onboarding/site-config.env
+  network:
+    version: 2
+    ethernets:
+      default-eth:
+        match:
+          name: "en*"
+        dhcp4: true
+        optional: true
+
+  packages:
+    - ca-certificates
+    - curl
+    - jq
+    - openssl
+    - ffmpeg
+    - net-tools
+    - wireless-tools
+    - wpasupplicant
+    - network-manager
+    - tpm2-tools
+    - chrony
+    - ufw
+
+  snaps: []
+
+  # Kernel tuning required by Azure IoT Operations / K3s (inotify + file descriptor limits)
+  late-commands:
+    - |
+      cat <<'EOF' > /target/etc/sysctl.d/99-azure-iot-ops.conf
+      fs.inotify.max_user_instances = 8192
+      fs.inotify.max_user_watches = 524288
+      fs.file-max = 100000
+      EOF
+    - mkdir -p /target/etc/edge-onboarding /target/usr/local/bin
+    - |
+      cat <<'EOF' > /target/etc/systemd/system/edge-first-boot.service
+      [Unit]
+      Description=Industrial Edge Gateway First-Boot Onboarding
+      Wants=network-online.target
+      After=network-online.target
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/bin/first-boot-bootstrap.sh
+      RemainAfterExit=yes
+      StandardOutput=journal+console
+      StandardError=journal+console
+
+      [Install]
+      WantedBy=multi-user.target
+      EOF
+    - curtin in-target --target=/target -- systemctl enable edge-first-boot.service
+    - curtin in-target --target=/target -- systemctl enable NetworkManager.service
+    - curtin in-target --target=/target -- ufw default deny incoming
+    - curtin in-target --target=/target -- ufw default allow outgoing
+    - curtin in-target --target=/target -- ufw allow in on lo
+    - curtin in-target --target=/target -- ufw --force enable
+
+  shutdown: reboot

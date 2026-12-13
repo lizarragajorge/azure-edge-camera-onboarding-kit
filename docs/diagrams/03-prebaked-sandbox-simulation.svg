@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040">
+<title>Pre-Baked Azure Sandbox vs. On-Site Hardware Validation</title>
+<rect width="1600" height="1040" fill="#FFFFFF"/>
+<defs>
+  <marker id="arr-blue" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+    <path d="M0,1 L8,4.5 L0,8 Z" fill="#0078D4"/>
+  </marker>
+  <marker id="arr-slate" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+    <path d="M0,1 L8,4.5 L0,8 Z" fill="#64748B"/>
+  </marker>
+  <marker id="arr-green" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+    <path d="M0,1 L8,4.5 L0,8 Z" fill="#1E7E5A"/>
+  </marker>
+  <marker id="arr-amber" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+    <path d="M0,1 L8,4.5 L0,8 Z" fill="#B45309"/>
+  </marker>
+</defs>
+<path d="M56,36 H92" stroke="#0078D4" stroke-width="4" stroke-linecap="round"/>
+<text x="106" y="41" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="0.8" fill="#526775">WORKSHOP &amp; LAB SIMULATION · SYNTHETIC DATA ONLY</text>
+<rect x="1372" y="22" width="172" height="30" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+<text x="1458.0" y="42" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0.5" fill="#475569">PRE-BAKED SANDBOX</text>
+<text x="56" y="84" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="33" font-weight="700" fill="#243746">Pre-Baked Azure Lab vs. On-Site Hardware Validation</text>
+<text x="56" y="114" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="400" fill="#526775">Rehearse 85% of the cloud onboarding and camera pipeline in a synthetic sandbox before validating physical hardware and site Wi-Fi.</text>
+<text x="56" y="162" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="0.7" fill="#0078D4">1 · PRE-BAKED AZURE SANDBOX (REHEARSE BEFORE SESSION · SYNTHETIC DATA ONLY)</text>
+<rect x="56" y="174" width="1488" height="332" rx="10" fill="#F8FBFF" stroke="#BBD7F4" stroke-width="1.4"/>
+<text x="80" y="200" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.6" fill="#0078D4">ISOLATED PRIVATE VNET · NAT GATEWAY EGRESS · NO PUBLIC VM IP · NO OPEN SSH</text>
+<rect x="80" y="214" width="326" height="268" rx="8" fill="#FFFFFF" stroke="#9DAFBE" stroke-width="1.3"/>
+<g transform="translate(95,228) scale(0.9)">
+            <rect x="3" y="8" width="18" height="14" rx="3" fill="#EFF7FF" stroke="#0078D4" stroke-width="2"/>
+            <polygon points="21,12 29,8 29,22 21,18" fill="#0078D4" fill-opacity="0.18" stroke="#0078D4" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="11.5" cy="15" r="3.2" fill="#0078D4"/>
+        </g>
+<text x="131" y="249" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#243746">Synthetic Camera</text>
+<rect x="311.9" y="231.0" width="80.1" height="24" rx="12" fill="#ECFDF5" stroke="#86BFA3" stroke-width="1"/><text x="351.9" y="247.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#1E7E5A">SYNTHETIC</text>
+<path d="M96,268 H390" stroke="#D7E1E8" stroke-width="1"/>
+<text x="98" y="292" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#243746">MediaMTX + FFmpeg Pod</text>
+<text x="98" y="315" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Loops synthetic H.264 test pattern</text>
+<text x="98" y="338" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Exposes rtsp://mediamtx:8554/cam1</text>
+<text x="98" y="361" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Runs inside cluster (ClusterIP)</text>
+<text x="98" y="384" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#1E7E5A">Zero real facility / PII footage</text>
+<text x="98" y="464" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#526775">scripts/synthetic-camera/</text>
+<line x1="406" y1="348" x2="464" y2="348" stroke="#0078D4" stroke-width="2" marker-end="url(#arr-blue)"/>
+<text x="435.0" y="338.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#0078D4">RTSP</text>
+<text x="435.0" y="366.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" fill="#526775">Cluster</text>
+<rect x="466" y="214" width="346" height="268" rx="8" fill="#EFF7FF" stroke="#0078D4" stroke-width="1.6"/>
+<g transform="translate(481,228) scale(0.9)">
+            <rect x="3" y="7" width="26" height="18" rx="3" fill="#EFF7FF" stroke="#0078D4" stroke-width="2"/>
+            <line x1="7" y1="13" x2="15" y2="13" stroke="#0078D4" stroke-width="2" stroke-linecap="round"/>
+            <line x1="7" y1="18" x2="13" y2="18" stroke="#0078D4" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="22" cy="13" r="2" fill="#1E7E5A"/>
+            <circle cx="22" cy="19" r="2" fill="#0078D4"/>
+        </g>
+<text x="517" y="249" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#243746">Simulated Edge VM</text>
+<rect x="717.9" y="231.0" width="80.1" height="24" rx="12" fill="#FFFFFF" stroke="#0078D4" stroke-width="1"/><text x="757.9" y="247.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#0078D4">LIVE DEMO</text>
+<path d="M482,268 H796" stroke="#D7E1E8" stroke-width="1"/>
+<text x="484" y="292" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#243746">Ubuntu 24.04 (Standard_D4s_v5)</text>
+<text x="484" y="315" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">4 vCPU · 16 GB RAM · 64 GB disk</text>
+<text x="484" y="338" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Outbound-only via NAT Gateway</text>
+<text x="484" y="361" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">K3s + Arc K8s + Azure IoT Ops</text>
+<text x="484" y="384" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">AIO Media Connector configured</text>
+<text x="484" y="464" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#0078D4">Access via Bastion / Run Command / Arc</text>
+<line x1="812" y1="348" x2="870" y2="348" stroke="#0078D4" stroke-width="2" marker-end="url(#arr-blue)"/>
+<text x="841.0" y="338.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#0078D4">TLS 443</text>
+<text x="841.0" y="366.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" fill="#526775">Outbound</text>
+<rect x="872" y="214" width="300" height="268" rx="8" fill="#FFFFFF" stroke="#0078D4" stroke-width="1.3"/>
+<g transform="translate(887,228) scale(0.9)">
+            <path d="M9,24 H23 A5.5,5.5 0 0 0 24,13.1 A7,7 0 0 0 10.6,11.2 A5,5 0 0 0 9,24 Z" fill="#EFF7FF" stroke="#0078D4" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+<text x="923" y="249" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#243746">Cloud Targets</text>
+<rect x="1084.8" y="231.0" width="73.2" height="24" rx="12" fill="#EFF7FF" stroke="#0078D4" stroke-width="1"/><text x="1121.4" y="247.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#0078D4">AIO PATH</text>
+<path d="M888,268 H1156" stroke="#D7E1E8" stroke-width="1"/>
+<text x="890" y="292" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#243746">Azure Arc + Device Registry</text>
+<text x="890" y="315" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Event Hubs (telemetry stream)</text>
+<text x="890" y="338" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Blob Storage (snapshots/clips)</text>
+<text x="890" y="361" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#1E7E5A">Anonymous Blob access: OFF</text>
+<text x="890" y="384" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Managed Identity auth only</text>
+<text x="890" y="464" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#0078D4">scripts/azure/deploy-sandbox.sh</text>
+<line x1="1172" y1="348" x2="1222" y2="348" stroke="#1E7E5A" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr-green)"/>
+<text x="1197.0" y="338.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#1E7E5A">ALT</text>
+<text x="1197.0" y="366.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" fill="#526775">Fallback</text>
+<rect x="1224" y="214" width="296" height="268" rx="8" fill="#FFFFFF" stroke="#86BFA3" stroke-width="1.3"/>
+<g transform="translate(1239,228) scale(0.9)">
+            <path d="M16,3 L27,8 V16 C27,22.5 22.3,27 16,29 C9.7,27 5,22.5 5,16 V8 Z" fill="#ECFDF5" stroke="#1E7E5A" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M11.5,16 L14.8,19.2 L21,12.8" fill="none" stroke="#1E7E5A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+<text x="1275" y="249" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#243746">DPS Sandbox</text>
+<rect x="1432.8" y="231.0" width="73.2" height="24" rx="12" fill="#ECFDF5" stroke="#86BFA3" stroke-width="1"/><text x="1469.4" y="247.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#1E7E5A">FALLBACK</text>
+<path d="M1240,268 H1504" stroke="#D7E1E8" stroke-width="1"/>
+<text x="1242" y="292" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#243746">IoT Hub (S1/F1) + DPS</text>
+<text x="1242" y="315" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Proves MQTT over WSS :443</text>
+<text x="1242" y="338" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Simulated enrollment + heartbeat</text>
+<text x="1242" y="361" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Demonstrates TPM/X.509 flow</text>
+<text x="1242" y="384" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Clean teardown script included</text>
+<text x="1242" y="464" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E7E5A">scripts/azure/deploy-dps-fallback.sh</text>
+<text x="56" y="560" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="0.7" fill="#1E7E5A">2 · ON-SITE HARDWARE &amp; NETWORK VALIDATION (WHAT ONLY PHYSICAL HARDWARE CAN PROVE)</text>
+<rect x="56" y="572" width="1488" height="332" rx="10" fill="#F4FAF6" stroke="#A7D8BE" stroke-width="1.4"/>
+<rect x="80" y="600" width="336" height="276" rx="8" fill="#FFFFFF" stroke="#86BFA3" stroke-width="1.3"/>
+<g transform="translate(95,614) scale(0.9)">
+            <rect x="9" y="10" width="14" height="17" rx="3" fill="#EFF7FF" stroke="#0078D4" stroke-width="2"/>
+            <rect x="11.5" y="4" width="9" height="6" rx="1" fill="#FFFFFF" stroke="#0078D4" stroke-width="2"/>
+            <line x1="14" y1="6.5" x2="14" y2="8" stroke="#0078D4" stroke-width="1.6"/>
+            <line x1="18" y1="6.5" x2="18" y2="8" stroke="#0078D4" stroke-width="1.6"/>
+            <circle cx="16" cy="18.5" r="2.5" fill="#0078D4"/>
+        </g>
+<text x="131" y="635" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#243746">1 · USB &amp; Hardware</text>
+<rect x="340.0" y="617.0" width="62.0" height="24" rx="12" fill="#ECFDF5" stroke="#86BFA3" stroke-width="1"/><text x="371.0" y="633.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#1E7E5A">DAY 1</text>
+<path d="M96,654 H400" stroke="#D7E1E8" stroke-width="1"/>
+<text x="98" y="678" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#243746">Target: Physical x86 Gateway</text>
+<text x="98" y="701" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">UEFI boot from Autoinstall USB</text>
+<text x="98" y="724" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Verify right disk (CFast/NVMe)</text>
+<text x="98" y="747" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Confirm CPU cores &amp; RAM size</text>
+<text x="98" y="770" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Test Wi-Fi chipset on 24.04</text>
+<text x="98" y="793" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#1E7E5A">Cold power-cycle auto-reconnect</text>
+<text x="98" y="858" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E7E5A">autoinstall/autoinstall.yaml</text>
+<line x1="416" y1="738" x2="454" y2="738" stroke="#1E7E5A" stroke-width="2" marker-end="url(#arr-green)"/>
+<rect x="456" y="600" width="336" height="276" rx="8" fill="#FFFFFF" stroke="#86BFA3" stroke-width="1.3"/>
+<g transform="translate(471,614) scale(0.9)">
+            <path d="M5,13 A15,15 0 0 1 27,13" fill="none" stroke="#0078D4" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M9,17.5 A10,10 0 0 1 23,17.5" fill="none" stroke="#0078D4" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M13,22 A4.5,4.5 0 0 1 19,22" fill="none" stroke="#0078D4" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="16" cy="25.5" r="2" fill="#1E7E5A"/>
+        </g>
+<text x="507" y="635" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#243746">2 · Site Wi-Fi Egress</text>
+<rect x="716.0" y="617.0" width="62.0" height="24" rx="12" fill="#ECFDF5" stroke="#86BFA3" stroke-width="1"/><text x="747.0" y="633.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#1E7E5A">DAY 1</text>
+<path d="M472,654 H776" stroke="#D7E1E8" stroke-width="1"/>
+<text x="474" y="678" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#243746">Zero-Credential Preflight</text>
+<text x="474" y="701" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">DNS resolution on site Wi-Fi</text>
+<text x="474" y="724" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">TLS 443 to Arc &amp; MCR endpoints</text>
+<text x="474" y="747" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">WebSockets to *.servicebus</text>
+<text x="474" y="770" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">TLS 443 to DPS &amp; IoT Hub</text>
+<text x="474" y="793" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#B45309">Detects proxy / TLS inspection</text>
+<text x="474" y="858" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E7E5A">scripts/preflight/check-azure-egress.sh</text>
+<line x1="792" y1="738" x2="830" y2="738" stroke="#1E7E5A" stroke-width="2" marker-end="url(#arr-green)"/>
+<rect x="832" y="600" width="336" height="276" rx="8" fill="#FFFFFF" stroke="#86BFA3" stroke-width="1.3"/>
+<g transform="translate(847,614) scale(0.9)">
+            <rect x="3" y="8" width="18" height="14" rx="3" fill="#EFF7FF" stroke="#0078D4" stroke-width="2"/>
+            <polygon points="21,12 29,8 29,22 21,18" fill="#0078D4" fill-opacity="0.18" stroke="#0078D4" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="11.5" cy="15" r="3.2" fill="#0078D4"/>
+        </g>
+<text x="883" y="635" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#243746">3 · Local IP Camera</text>
+<rect x="1087.7" y="617.0" width="66.3" height="24" rx="12" fill="#ECFDF5" stroke="#86BFA3" stroke-width="1"/><text x="1120.9" y="633.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#1E7E5A">DAY 1-2</text>
+<path d="M848,654 H1152" stroke="#D7E1E8" stroke-width="1"/>
+<text x="850" y="678" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#243746">Physical Camera on Site LAN</text>
+<text x="850" y="701" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Verify PoE power &amp; IP reachability</text>
+<text x="850" y="724" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Validate RTSP credentials/profile</text>
+<text x="850" y="747" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Probe H.264/H.265/AV1 codec</text>
+<text x="850" y="770" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Capture 1 local JPEG + 5s clip</text>
+<text x="850" y="793" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#1E7E5A">Stays 100% local during testing</text>
+<text x="850" y="858" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E7E5A">scripts/preflight/test-rtsp-camera.sh</text>
+<line x1="1168" y1="738" x2="1206" y2="738" stroke="#0078D4" stroke-width="2" marker-end="url(#arr-blue)"/>
+<rect x="1208" y="600" width="312" height="276" rx="8" fill="#EFF7FF" stroke="#0078D4" stroke-width="1.5"/>
+<g transform="translate(1223,614) scale(0.9)">
+            <rect x="5" y="4" width="22" height="20" rx="3" fill="#EFF7FF" stroke="#0078D4" stroke-width="2"/>
+            <path d="M9,10 H23 M9,14.5 H18" stroke="#0078D4" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="22" cy="22" r="5.5" fill="#1E7E5A"/>
+            <path d="M19.5,22 L21.2,23.7 L24.8,20.1" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+<text x="1259" y="635" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#243746">4 · Target Replay</text>
+<rect x="1439.7" y="617.0" width="66.3" height="24" rx="12" fill="#FFFFFF" stroke="#0078D4" stroke-width="1"/><text x="1472.9" y="633.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="0.4" fill="#0078D4">HANDOFF</text>
+<path d="M1224,654 H1504" stroke="#D7E1E8" stroke-width="1"/>
+<text x="1226" y="678" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#243746">Replayable IaC / CLI Bundle</text>
+<text x="1226" y="701" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Run in customer-owned tenant</text>
+<text x="1226" y="724" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Zero hardcoded tenant/sub IDs</text>
+<text x="1226" y="747" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Onboard gateway when policy clears</text>
+<text x="1226" y="770" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" fill="#526775">Wire Media Connector to camera</text>
+<text x="1226" y="793" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#0078D4">Clean handoff &amp; documentation</text>
+<text x="1226" y="858" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#0078D4">Parameterized for any Azure sub</text>
+<path d="M56,950 H1544" stroke="#E2E8F0" stroke-width="1"/>
+<text x="56" y="976" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="0.5" fill="#0078D4">KEY DISTINCTION</text>
+<text x="195.0" y="976" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#243746">Keep synthetic cloud demos strictly isolated from real site footage and corporate tenants; carry over only clean scripts and verified USB artifacts.</text>
+<text x="56" y="1000" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#64748B">Lab &amp; workshop pattern · All sandbox workloads use synthetic streams, Managed Identity, and outbound-only NAT with no public SSH or anonymous Blob access.</text>
+</svg>
