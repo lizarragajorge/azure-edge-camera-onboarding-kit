@@ -22,7 +22,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 RESOURCE_GROUP="${RESOURCE_GROUP:-rg-edge-camera-demo}"
 LOCATION="${LOCATION:-eastus2}"
 PREFIX="${PREFIX:-edgecam}"
-VM_SIZE="${VM_SIZE:-Standard_D4s_v5}"
+VM_SIZE="${VM_SIZE:-Standard_D4s_v6}"
 AIO_SKU="${AIO_SKU:-Essentials}"
 MEDIA_CONNECTOR_VERSION="${MEDIA_CONNECTOR_VERSION:-1.6.5}"
 STATE_FILE="${REPO_ROOT}/.azure-sandbox-state"
@@ -103,7 +103,10 @@ az network vnet create \
   --address-prefixes 10.20.0.0/16 \
   --subnet-name "${SUBNET_NAME}" \
   --subnet-prefixes 10.20.1.0/24 \
-  --network-security-group "${NSG_NAME}" \
+  --network-security-group "${NSG_NAME}" >/dev/null
+
+az network vnet subnet update \
+  -g "${RESOURCE_GROUP}" --vnet-name "${VNET_NAME}" -n "${SUBNET_NAME}" \
   --nat-gateway "${NAT_GW_NAME}" >/dev/null
 
 log "3/9 Creating Storage Account (HNS enabled, anonymous blob access OFF) & Event Hubs"
@@ -162,7 +165,7 @@ az vm run-command invoke \
   -g "${RESOURCE_GROUP}" -n "${VM_NAME}" \
   --command-id RunShellScript \
   --scripts "
-set -euo pipefail
+set -eu
 export DEBIAN_FRONTEND=noninteractive
 
 # AIO kernel sysctl prerequisites
@@ -179,6 +182,12 @@ if ! command -v k3s >/dev/null 2>&1; then
 fi
 
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+for _ in \$(seq 1 30); do
+  if kubectl get nodes 2>/dev/null | grep -q ' Ready '; then
+    break
+  fi
+  sleep 3
+done
 kubectl wait --for=condition=Ready node --all --timeout=120s
 
 # Install Azure CLI + connectedk8s extension if missing
@@ -215,7 +224,7 @@ az vm run-command invoke \
   -g "${RESOURCE_GROUP}" -n "${VM_NAME}" \
   --command-id RunShellScript \
   --scripts "
-set -euo pipefail
+set -eu
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 echo '${SYNTH_YAML_B64}' | base64 -d | kubectl apply -f -
 kubectl -n synthetic-camera rollout status deployment/synthetic-camera --timeout=180s

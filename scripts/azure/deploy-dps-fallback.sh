@@ -48,11 +48,37 @@ else
   echo "[2/4] DPS ${DPS_NAME} already exists; reusing."
 fi
 
-echo "[3/4] Linking IoT Hub to DPS..."
-HUB_CONN_STR="$(az iot hub connection-string show -g "${RESOURCE_GROUP}" -n "${IOTHUB_NAME}" --policy-name iothubowner --query connectionString -o tsv)"
-if ! az iot dps linked-hub list -g "${RESOURCE_GROUP}" --dps-name "${DPS_NAME}" --query "[?contains(name, '${IOTHUB_NAME}')]" -o tsv | grep -q .; then
-  az iot dps linked-hub create -g "${RESOURCE_GROUP}" --dps-name "${DPS_NAME}" --connection-string "${HUB_CONN_STR}" --location "${LOCATION}" >/dev/null
+echo "[3/4] Enabling DPS System-Assigned Managed Identity & linking IoT Hub (RBAC, no SAS keys)..."
+az iot dps update -g "${RESOURCE_GROUP}" -n "${DPS_NAME}" --system-assigned-mi true >/dev/null
+DPS_PRINCIPAL_ID="$(az iot dps show -g "${RESOURCE_GROUP}" -n "${DPS_NAME}" --query identity.principalId -o tsv)"
+HUB_ID="$(az iot hub show -g "${RESOURCE_GROUP}" -n "${IOTHUB_NAME}" --query id -o tsv)"
+
+az role assignment create \
+  --assignee-object-id "${DPS_PRINCIPAL_ID}" \
+  --assignee-principal-type ServicePrincipal \
+  --role "IoT Hub Registry Contributor" \
+  --scope "${HUB_ID}" >/dev/null 2>&1 || true
+
+# Replace any legacy KeyBased linked-hub with SystemAssigned Managed Identity
+EXISTING_LINK_NAME="$(az iot dps linked-hub list -g "${RESOURCE_GROUP}" --dps-name "${DPS_NAME}" --query "[?contains(name, '${IOTHUB_NAME}')].name | [0]" -o tsv || true)"
+EXISTING_AUTH_TYPE="$(az iot dps linked-hub list -g "${RESOURCE_GROUP}" --dps-name "${DPS_NAME}" --query "[?contains(name, '${IOTHUB_NAME}')].authenticationType | [0]" -o tsv || true)"
+
+if [[ -n "${EXISTING_LINK_NAME}" && "${EXISTING_AUTH_TYPE}" != "SystemAssigned" ]]; then
+  az iot dps linked-hub delete -g "${RESOURCE_GROUP}" --dps-name "${DPS_NAME}" --linked-hub "${EXISTING_LINK_NAME}" >/dev/null
+  EXISTING_LINK_NAME=""
 fi
+
+if [[ -z "${EXISTING_LINK_NAME}" ]]; then
+  az iot dps linked-hub create \
+    -g "${RESOURCE_GROUP}" \
+    --dps-name "${DPS_NAME}" \
+    --hub-name "${IOTHUB_NAME}" \
+    --hub-resource-group "${RESOURCE_GROUP}" \
+    --auth-type SystemAssigned >/dev/null
+fi
+
+# Allow RBAC propagation for DPS Managed Identity -> IoT Hub
+sleep 15
 
 echo "[4/4] Creating DPS enrollment group '${ENROLLMENT_GROUP_ID}' (sandbox symmetric-key demo; use TPM/X.509 in production)..."
 if ! az iot dps enrollment-group show -g "${RESOURCE_GROUP}" --dps-name "${DPS_NAME}" --enrollment-id "${ENROLLMENT_GROUP_ID}" >/dev/null 2>&1; then
@@ -75,5 +101,6 @@ python3 "${SCRIPT_DIR}/simulate-dps-gateway.py" \
   --messages 3
 
 echo ""
-echo "Verifying device identity in IoT Hub:"
-az iot hub device-identity show -g "${RESOURCE_GROUP}" --hub-name "${IOTHUB_NAME}" --device-id "${SIM_DEVICE_ID}" --query "{deviceId:deviceId,status:status,connectionState:connectionState,lastActivityTime:lastActivityTime}" -o table
+echo "Verifying device identity in IoT Hub (using Entra ID RBAC auth):"
+az iot hub device-identity show -g "${RESOURCE_GROUP}" --hub-name "${IOTHUB_NAME}" --device-id "${SIM_DEVICE_ID}" --auth-type login --query "{deviceId:deviceId,status:status,connectionState:connectionState,lastActivityTime:lastActivityTime}" -o table || \
+  echo "Note: Assign yourself 'IoT Hub Registry Contributor' on ${IOTHUB_NAME} to query device identities via Entra ID."
