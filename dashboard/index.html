@@ -674,6 +674,7 @@
         <li><a href="#identities"><span>3. Identity, Arc &amp; VPN</span></a></li>
         <li><a href="#kitting"><span>4. 4-Persona Kitting</span></a></li>
         <li><a href="#live-proof"><span>5. Live Azure Sandbox</span></a></li>
+        <li><a href="#diy-guide"><span>6. Do It Yourself Guide</span></a></li>
       </ul>
 
       <div class="toc-state">
@@ -1017,6 +1018,94 @@
             <span class="mono muted" style="font-size:12px;" id="live-sec-summary">6/6 security controls verified</span>
           </div>
           <pre class="twin-term" id="live-console" style="min-height:175px;">Click any button above to run live checks against your Azure sandbox via dashboard/server.py (127.0.0.1:8787).</pre>
+        </div>
+      </section>
+
+      <!-- SECTION 6: DO IT YOURSELF IN YOUR OWN ENVIRONMENT -->
+      <section class="section" id="diy-guide">
+        <div class="eyebrow">Walk-Away Playbook · ~35 Minutes End-to-End</div>
+        <h2>Do it yourself in your own Azure environment</h2>
+        <p class="muted">
+          Everything in this lab is backed by runnable scripts in <code class="inline-code">azure-edge-camera-onboarding-kit</code> (also saved as <code class="inline-code">docs/do-it-yourself-guide.md</code>). Follow these five steps in your own subscription on any <code class="inline-code">amd64</code> gateway with TPM 2.0 (or a Hyper-V Gen 2 VM with vTPM):
+        </p>
+
+        <div class="info-card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+            <h4 style="margin:0;">1. Clone &amp; deploy IoT Hub + DPS (Managed Identity RBAC)</h4>
+            <button class="btn btn-sm" data-copy-diy="diy-1">Copy</button>
+          </div>
+          <pre class="twin-term" id="diy-1" style="min-height:auto;">git clone https://github.com/lizarragajorge/azure-edge-camera-onboarding-kit.git
+cd azure-edge-camera-onboarding-kit
+az login &amp;&amp; az account set --subscription "&lt;your-subscription-id&gt;"
+
+RESOURCE_GROUP=rg-edge-ztp LOCATION=eastus2 ./scripts/azure/deploy-dps-fallback.sh
+az iot dps list -g rg-edge-ztp --query "[0].{name:name,idScope:properties.idScope}" -o table</pre>
+        </div>
+
+        <div class="info-card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+            <h4 style="margin:0;">2. Build the secret-free Golden OS USB (<code class="inline-code">CIDATA</code>) &amp; boot gateway</h4>
+            <button class="btn btn-sm" data-copy-diy="diy-2">Copy</button>
+          </div>
+          <p class="muted" style="font-size:13px;margin-bottom:8px;">
+            Flash Ubuntu Server 24.04 (<code class="inline-code">amd64</code>) to USB #1. Format USB #2 as FAT32 labeled <code class="inline-code">CIDATA</code>, replace the password hash &amp; SSH key in <code class="inline-code">autoinstall.yaml</code>, and copy these files (zero Wi-Fi or Azure secrets):
+          </p>
+          <pre class="twin-term" id="diy-2" style="min-height:auto;">openssl passwd -6 'ReplaceWithYourStagingPassword'
+# Copy onto CIDATA USB root:
+#   autoinstall/autoinstall.yaml        -&gt; user-data
+#   (empty file)                        -&gt; meta-data
+#   autoinstall/first-boot-bootstrap.sh
+#   scripts/preflight/check-azure-egress.sh
+#   scripts/gateway/export-tpm-ek.sh
+#   scripts/gateway/onboard-arc-entra-ssh.sh
+# Boot gateway in UEFI with both USBs -&gt; installs Ubuntu 24.04 + UFW deny-all-inbound hands-free.</pre>
+        </div>
+
+        <div class="info-card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+            <h4 style="margin:0;">3. Export public TPM 2.0 key (kitter) &amp; bulk-import to DPS (IT)</h4>
+            <button class="btn btn-sm" data-copy-diy="diy-3">Copy</button>
+          </div>
+          <pre class="twin-term" id="diy-3" style="min-height:auto;"># On the physical gateway (kitter bench — public key only, zero Azure creds needed):
+sudo /usr/local/bin/export-tpm-ek.sh --csv ./tpm-kitting-manifest.csv
+
+# On your laptop (IT — registers TPM individual enrollments in Azure DPS, no custom CA):
+RESOURCE_GROUP=rg-edge-ztp ./scripts/azure/register-tpm-enrollments.sh ./tpm-kitting-manifest.csv</pre>
+        </div>
+
+        <div class="info-card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+            <h4 style="margin:0;">4. Boot on arbitrary Wi-Fi (outbound :443) + optional Arc Entra SSH</h4>
+            <button class="btn btn-sm" data-copy-diy="diy-4">Copy</button>
+          </div>
+          <pre class="twin-term" id="diy-4" style="min-height:auto;"># Place on optional SITECONFIG FAT32 USB as site-config.env (never commit to Git):
+ONBOARDING_MODE="dps"
+DPS_ATTESTATION_TYPE="tpm"
+DPS_ID_SCOPE="&lt;your-dps-id-scope&gt;"
+WIFI_SSID="&lt;site-wifi-ssid&gt;"
+WIFI_PSK="&lt;site-wifi-password&gt;"
+
+# Reboot (or run sudo /usr/local/bin/first-boot-bootstrap.sh), then verify:
+sudo iotedge system status
+
+# Optional: Add Azure Arc Entra ID SSH (keeps Puppet / existing config mgmt untouched):
+sudo ARC_TENANT_ID="&lt;tenant&gt;" ARC_SUBSCRIPTION_ID="&lt;sub&gt;" ARC_RESOURCE_GROUP="rg-edge-ztp" \
+     ARC_LOCATION="eastus2" ARC_SP_APP_ID="&lt;sp-id&gt;" ARC_SP_SECRET="&lt;sp-secret&gt;" \
+     /usr/local/bin/onboard-arc-entra-ssh.sh</pre>
+        </div>
+
+        <div class="info-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+            <h4 style="margin:0;">5. Verify local PoE camera, cold power-cycle, &amp; teardown</h4>
+            <button class="btn btn-sm" data-copy-diy="diy-5">Copy</button>
+          </div>
+          <pre class="twin-term" id="diy-5" style="min-height:auto;"># Validate physical camera on private LAN (no direct internet route):
+./scripts/preflight/test-rtsp-camera.sh "rtsp://&lt;user&gt;:&lt;pass&gt;@&lt;camera-ip&gt;:554/&lt;stream-path&gt;" ./captures
+
+# Cold power-cycle test: unplug power -&gt; reconnect -&gt; verify Wi-Fi + iotedge auto-recover!
+
+# Teardown temporary sandbox when finished:
+RESOURCE_GROUP=rg-edge-ztp ./scripts/azure/teardown-sandbox.sh</pre>
         </div>
       </section>
 
@@ -1516,7 +1605,12 @@ ONBOARDING_MODE="${withAio ? "aio" : "dps"}"   # preflight-only | dps | aio (16G
         document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
       });
 
-      const ids = ["workbench", "why-tpm", "identities", "kitting", "live-proof"];
+      $$("[data-copy-diy]").forEach((b) => b.addEventListener("click", () => {
+        const el = document.getElementById(b.dataset.copyDiy);
+        if (el) copyText(el.textContent, "Step commands copied");
+      }));
+
+      const ids = ["workbench", "why-tpm", "identities", "kitting", "live-proof", "diy-guide"];
       const secs = ids.map((i) => document.getElementById(i));
       window.addEventListener("scroll", () => {
         const y = window.scrollY + 130;

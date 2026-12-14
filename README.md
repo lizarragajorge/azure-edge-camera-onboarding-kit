@@ -43,6 +43,9 @@ azure-edge-camera-onboarding-kit/
 │   ├── server.py                        # Zero-dependency localhost Azure CLI live bridge (127.0.0.1:8787)
 │   └── README.md                        # Dashboard usage guide
 ├── scripts/
+│   ├── gateway/
+│   │   ├── export-tpm-ek.sh             # Kitter helper: export public TPM 2.0 EK to CSV (0 secrets)
+│   │   └── onboard-arc-entra-ssh.sh     # Optional Azure Arc + Entra ID SSH (keeps Puppet/CM intact)
 │   ├── preflight/
 │   │   ├── check-azure-egress.sh        # Zero-credential DNS + TLS 443 + proxy detector
 │   │   └── test-rtsp-camera.sh          # Local LAN RTSP probe + JPEG + 5s clip check
@@ -51,11 +54,13 @@ azure-edge-camera-onboarding-kit/
 │   ├── azure/
 │   │   ├── deploy-sandbox.sh            # Full Arc + AIO + Media Connector private sandbox
 │   │   ├── deploy-dps-fallback.sh       # IoT Hub + DPS TCP 443 fallback sandbox
+│   │   ├── register-tpm-enrollments.sh  # IT helper: bulk-import kitter TPM CSV into Azure DPS
 │   │   ├── simulate-dps-gateway.py      # Zero-dependency DPS + IoT Hub TCP 443 simulator
 │   │   └── teardown-sandbox.sh          # Clean Resource Group deletion
 │   └── generate_diagrams.py             # Reproducible SVG diagram generator
 └── docs/
     ├── diagrams/                        # High-res SVG & PNG architecture diagrams
+    ├── do-it-yourself-guide.md          # 5-step Do It Yourself guide in your own Azure environment
     ├── workshop-runbook.md              # Structured 2-day workshop guide
     ├── hardware-sizing-and-costs.md     # Hardware specs, provisioning comparison & costs
     └── troubleshooting.md               # Common Wi-Fi/TLS, AIO, and RTSP fixes
