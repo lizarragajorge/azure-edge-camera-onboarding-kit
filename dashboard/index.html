@@ -726,7 +726,7 @@
             <button class="sim-step" data-step="1">
               <span class="sim-step-num">STEP 1</span>
               <span class="sim-step-name">Boot Golden USB</span>
-              <span class="sim-step-role">Ubuntu 24.04 · 0 secrets</span>
+              <span class="sim-step-role">Ubuntu + azcmagent (0 keys)</span>
             </button>
             <button class="sim-step" data-step="2">
               <span class="sim-step-num">STEP 2</span>
@@ -962,9 +962,19 @@
               Each gateway establishes its <strong>own outbound VPN tunnel</strong> for private application traffic — independent of site routers. Either Arc or VPN can come up first.
             </p>
             <p class="muted" style="font-size:13px;margin:0;">
-              <strong>If a VPN cert expires while offline:</strong> Click <em>Simulate Expired VPN Cert</em> above — outbound `:443` TPM/DPS + Arc stays reachable and rotates the VPN cert automatically without a truck roll.
+              <strong>If a VPN cert expires while offline:</strong> Click <em>Simulate Expired VPN Cert</em> above — outbound <code class="inline-code">:443</code> TPM/DPS + Arc stays reachable and rotates the VPN cert automatically without a truck roll.
             </p>
           </div>
+        </div>
+
+        <div class="callout info" style="margin-top:18px;">
+          <strong>How the pre-baked <code class="inline-code">azcmagent</code> bridges TPM → DPS into Azure Arc (Zero Secrets in the Image)</strong>
+          <p>
+            <strong>1. Manufacturer bakes <code class="inline-code">azcmagent</code></strong> into the Golden Ubuntu 24.04 USB completely dormant (0 credentials on disk) →
+            <strong>2. Gateway proves hardware TPM 2.0 to DPS</strong> and connects to IoT Hub over <code class="inline-code">:443</code> →
+            <strong>3. Azure sends a short-lived Entra access token</strong> down the authenticated IoT Hub Direct Method (<code class="inline-code">ConnectAzureArc</code>) →
+            <strong>4. Pre-baked <code class="inline-code">azcmagent</code> runs <code class="inline-code">connect --access-token</code></strong>, enables local relay port 22, and wipes the token from memory — lighting up <strong>Entra ID SSH (<code class="inline-code">az ssh arc</code>)</strong> and a local Entra Managed Identity (<code class="inline-code">localhost:40342</code>) without ever handing a secret to the factory.
+          </p>
         </div>
       </section>
 
@@ -1052,13 +1062,13 @@ az iot dps list -g rg-edge-ztp --query "[0].{name:name,idScope:properties.idScop
           </p>
           <pre class="twin-term" id="diy-2" style="min-height:auto;">openssl passwd -6 'ReplaceWithYourStagingPassword'
 # Copy onto CIDATA USB root:
-#   autoinstall/autoinstall.yaml        -&gt; user-data
+#   autoinstall/autoinstall.yaml        -&gt; user-data  (pre-bakes dormant azcmagent, 0 secrets!)
 #   (empty file)                        -&gt; meta-data
 #   autoinstall/first-boot-bootstrap.sh
 #   scripts/preflight/check-azure-egress.sh
 #   scripts/gateway/export-tpm-ek.sh
 #   scripts/gateway/onboard-arc-entra-ssh.sh
-# Boot gateway in UEFI with both USBs -&gt; installs Ubuntu 24.04 + UFW deny-all-inbound hands-free.</pre>
+# Boot gateway in UEFI with both USBs -&gt; installs Ubuntu 24.04 + azcmagent + UFW deny-all-inbound.</pre>
         </div>
 
         <div class="info-card" style="margin-bottom:16px;">
@@ -1085,13 +1095,15 @@ DPS_ID_SCOPE="&lt;your-dps-id-scope&gt;"
 WIFI_SSID="&lt;site-wifi-ssid&gt;"
 WIFI_PSK="&lt;site-wifi-password&gt;"
 
-# Reboot (or run sudo /usr/local/bin/first-boot-bootstrap.sh), then verify:
+# Reboot (or run sudo /usr/local/bin/first-boot-bootstrap.sh), then verify TPM -&gt; DPS:
 sudo iotedge system status
 
-# Optional: Add Azure Arc Entra ID SSH (keeps Puppet / existing config mgmt untouched):
-sudo ARC_TENANT_ID="&lt;tenant&gt;" ARC_SUBSCRIPTION_ID="&lt;sub&gt;" ARC_RESOURCE_GROUP="rg-edge-ztp" \
-     ARC_LOCATION="eastus2" ARC_SP_APP_ID="&lt;sp-id&gt;" ARC_SP_SECRET="&lt;sp-secret&gt;" \
-     /usr/local/bin/onboard-arc-entra-ssh.sh</pre>
+# Activate the pre-baked azcmagent by sending an ephemeral Entra token over IoT Hub (:443):
+RESOURCE_GROUP=rg-edge-ztp HUB_NAME="&lt;your-iothub&gt;" DEVICE_ID="&lt;gateway-hostname&gt;" \
+  ./scripts/azure/bootstrap-arc-via-iothub.sh
+
+# Then enable Entra ID SSH (no inbound port 22, Puppet untouched) &amp; connect:
+az ssh arc --resource-group rg-edge-ztp --name "&lt;gateway-hostname&gt;"</pre>
         </div>
 
         <div class="info-card">
@@ -1179,6 +1191,7 @@ RESOURCE_GROUP=rg-edge-ztp ./scripts/azure/teardown-sandbox.sh</pre>
           "[00:00:04] [curtin/autoinstall] Booted CIDATA Golden USB (amd64 · ZERO secrets baked)",
           "[00:00:34] [curtin/storage]     Partitioned internal SSD (LVM) & installed Ubuntu 24.04 LTS",
           "[00:01:15] [curtin/packages]    Installed: tpm2-tools, network-manager, ufw, ffmpeg, chrony",
+          "[00:01:36] [curtin/late-cmd]    Pre-baked azcmagent binary (dormant — 0 Arc credentials on disk)",
           "[00:01:42] [curtin/late-cmd]    Enabled ufw default deny incoming (0 inbound ports open)",
           "[00:01:48] [curtin/late-cmd]    Armed edge-first-boot.service -> rebooting unattended...",
         ];
@@ -1196,8 +1209,10 @@ RESOURCE_GROUP=rg-edge-ztp ./scripts/azure/teardown-sandbox.sh</pre>
             "",
             "[00:02:40] [tpm-dps-bootstrap]  Read hardware TPM 2.0 Endorsement Key (tpm2_readpublic) — no custom CA needed",
             "[00:02:44] [tpm-dps-bootstrap]  Attested to Azure DPS over TLS 443 -> IoT Hub assigned via Managed Identity RBAC",
-            "[00:02:48] [iot-edge-daemon]    IoT Edge / device heartbeat active over HTTPS :443 (HTTP 204 No Content)",
-            "[00:02:58] [azcmagent/arc]      Connected Azure Arc (Entra ID SSH enabled; existing config mgmt preserved)",
+            "[00:02:48] [iot-edge-daemon]    IoT Edge connected over MqttWs :443 — waiting for post-DPS Arc token handoff",
+            "[00:02:54] [iothub/direct-meth] Received ConnectAzureArc with short-lived Entra access token over :443",
+            "[00:02:58] [azcmagent/arc]      Pre-baked azcmagent connect --access-token <ephemeral> -> Connected! Token wiped.",
+            "[00:03:01] [azcmagent/arc]      Set incomingconnections.ports=22 (Entra SSH ready; localhost:40342 MI active; Puppet kept)",
             "[00:03:06] [per-device-vpn]     Established outbound per-device VPN tunnel for private app traffic"
           );
           if (withAio) {
@@ -1267,9 +1282,9 @@ RESOURCE_GROUP=rg-edge-ztp ./scripts/azure/teardown-sandbox.sh</pre>
 
         const narratives = [
           `<strong>Step 0 · Factory Blank Gateway:</strong> Standard <code class="inline-code">amd64</code> industrial gateway with a hardware <strong>TPM 2.0</strong> chip, blank SSD, and zero cloud secrets. Click <strong>1. Install Ubuntu 24.04 USB</strong> to start.`,
-          `<strong>Step 1 · Unattended Ubuntu 24.04 Installed (Zero Secrets):</strong> Golden <code class="inline-code">CIDATA</code> USB imaged Ubuntu 24.04, installed <code class="inline-code">tpm2-tools</code>, denied all inbound ports via <code class="inline-code">ufw</code>, and armed <code class="inline-code">edge-first-boot.service</code>.`,
+          `<strong>Step 1 · Unattended Ubuntu 24.04 + Pre-Baked <code class="inline-code">azcmagent</code> (Zero Secrets):</strong> Golden <code class="inline-code">CIDATA</code> USB installed Ubuntu 24.04, pre-baked the dormant <code class="inline-code">azcmagent</code> binary (0 credentials on disk), installed <code class="inline-code">tpm2-tools</code>, and denied all inbound ports via <code class="inline-code">ufw</code>.`,
           `<strong>Step 2 · Outbound-Only Internet Established:</strong> Gateway joined site Wi-Fi (via optional <code class="inline-code">SITECONFIG</code> USB or DHCP Ethernet). Zero public IP, zero inbound firewall rules — only outbound TCP 443 is assumed.`,
-          `<strong>Step 3 · Trusted Identity Bootstrapped Anywhere:</strong> Hardware <strong>TPM 2.0</strong> attested to Azure DPS over <code class="inline-code">:443</code> (no custom CA!), joined <strong>Azure Arc</strong> for Entra ID SSH while preserving existing config management, and brought up a <strong>per-device outbound VPN</strong>${withAio ? " plus K3s + AIO Media Connector" : ""}.`,
+          `<strong>Step 3 · TPM → DPS Bootstraps Pre-Baked <code class="inline-code">azcmagent</code>:</strong> Hardware <strong>TPM 2.0</strong> attested to Azure DPS over <code class="inline-code">:443</code>, IoT Hub delivered a short-lived Entra access token (<code class="inline-code">ConnectAzureArc</code>), and pre-baked <code class="inline-code">azcmagent</code> connected for <strong>Entra ID SSH</strong> + local Managed Identity while wiping the token${withAio ? " — plus K3s + AIO Media Connector" : ""}.`,
           `<strong>Step 4 · Camera Configured After Cloud Connectivity:</strong> With cloud control and Entra SSH already online, the local LAN IP camera (<code class="inline-code">192.168.10.20:554</code>) is verified and bound remotely without exposing the camera to the internet.`,
         ];
         if (sim.event === "power-cut") {
@@ -1309,7 +1324,7 @@ RESOURCE_GROUP=rg-edge-ztp ./scripts/azure/teardown-sandbox.sh</pre>
         $("#gw-badge-svg").textContent = sim.event === "vpn-expire" ? "RECOVERED" : badges[s];
         $("#gw-badge-svg").setAttribute("fill", s >= 3 ? "var(--cp-success)" : (s >= 1 ? "var(--cp-accent)" : "var(--cp-text-muted)"));
 
-        $("#layer-os-txt").textContent = s >= 1 ? "OS: Ubuntu 24.04 · UFW deny-in" : "OS: (empty amd64 SSD)";
+        $("#layer-os-txt").textContent = s >= 1 ? "OS: Ubuntu 24.04 · azcmagent baked" : "OS: (empty amd64 SSD)";
         $("#layer-os-txt").setAttribute("fill", s >= 1 ? "var(--cp-text)" : "var(--cp-text-muted)");
 
         $("#layer-net-txt").textContent = s >= 3 ? "Net: Outbound :443 + Per-Dev VPN" : (s >= 2 ? "Net: Site Wi-Fi · outbound :443" : "Net: waiting for outbound :443");
@@ -1359,10 +1374,10 @@ ONBOARDING_MODE="${withAio ? "aio" : "dps"}"   # preflight-only | dps | aio (16G
               <h3 style="margin:0 0 6px;">Secret-Free USB Staging Kit</h3>
               <p class="muted" style="font-size:13.5px;">Cloud identity <strong>never lives on a USB stick</strong> — it comes from the gateway's hardware TPM 2.0 chip. The golden <code class="inline-code">CIDATA</code> USB carries zero secrets, and <code class="inline-code">SITECONFIG</code> is only needed when joining Wi-Fi instead of DHCP Ethernet.</p>
               <table class="twin-kv">
-                <tr><td>CIDATA USB</td><td>Ubuntu 24.04 amd64 autoinstall (0 secrets)</td></tr>
-                <tr><td>Cloud Auth Source</td><td>Hardware TPM 2.0 (/dev/tpmrm0) — no CA</td></tr>
+                <tr><td>CIDATA USB</td><td>Ubuntu 24.04 + dormant azcmagent (0 secrets)</td></tr>
+                <tr><td>Cloud Auth Source</td><td>Hardware TPM 2.0 (/dev/tpmrm0) → DPS (:443)</td></tr>
+                <tr><td>Arc Activation</td><td>Short-lived Entra token sent via IoT Hub post-DPS</td></tr>
                 <tr><td>SITECONFIG USB</td><td>Optional Wi-Fi SSID/PSK (chmod 600, umount)</td></tr>
-                <tr><td>Active Track</td><td>${withAio ? "TPM → DPS + Arc SSH + AIO Media" : "TPM → DPS + Arc Entra SSH + VPN"}</td></tr>
               </table>
             </div>
             <div>

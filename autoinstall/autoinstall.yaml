@@ -103,6 +103,16 @@ autoinstall:
       EOF
     - curtin in-target --target=/target -- systemctl enable edge-first-boot.service
     - curtin in-target --target=/target -- systemctl enable NetworkManager.service
+    # Pre-bake Azure Connected Machine Agent (azcmagent) binary into the golden image (dormant, ZERO secrets).
+    # Activated after TPM -> DPS enrollment by sending a short-lived Entra access token over IoT Hub (:443).
+    - |
+      curtin in-target --target=/target -- bash -c '
+        curl -fsSL https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb -o /tmp/ms-prod.deb &&
+        dpkg -i /tmp/ms-prod.deb &&
+        rm -f /tmp/ms-prod.deb &&
+        apt-get update -qq &&
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq azcmagent
+      ' || true
     - curtin in-target --target=/target -- ufw default deny incoming
     - curtin in-target --target=/target -- ufw default allow outgoing
     - curtin in-target --target=/target -- ufw allow in on lo

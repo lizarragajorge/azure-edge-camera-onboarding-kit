@@ -91,17 +91,21 @@ RESOURCE_GROUP=rg-edge-ztp ./scripts/azure/register-tpm-enrollments.sh ./tpm-kit
    sudo iotedge check --dont-run container-engine-is-moby
    ```
 
-### Optional: Add Entra ID SSH via Azure Arc (Without Touching Puppet / Existing CM)
-Create a least-privilege onboarding service principal with **only** the `Azure Connected Machine Onboarding` role on `rg-edge-ztp`, then run on the gateway:
+### Step 4b: Activate the Pre-Baked `azcmagent` via Post-DPS Token Handoff (Zero Secrets in Image!)
+`autoinstall.yaml` pre-bakes the **`azcmagent`** package into the Golden Ubuntu image completely dormant (zero credentials on disk). Once the gateway enrolls in DPS/IoT Hub via hardware TPM 2.0, deliver a **short-lived Entra access token** over the already-authenticated IoT Hub `:443` channel so `azcmagent` activates automatically (keeping Puppet / existing config management untouched):
 
 ```bash
-sudo ARC_TENANT_ID="<tenant>" ARC_SUBSCRIPTION_ID="<sub>" \
-     ARC_RESOURCE_GROUP="rg-edge-ztp" ARC_LOCATION="eastus2" \
-     ARC_SP_APP_ID="<sp-app-id>" ARC_SP_SECRET="<sp-secret>" \
+# Option 1 (Automated "DPS Bootstraps Arc" via IoT Hub Direct Method over :443):
+RESOURCE_GROUP=rg-edge-ztp HUB_NAME="<your-iothub>" DEVICE_ID="<gateway-hostname>" \
+  ./scripts/azure/bootstrap-arc-via-iothub.sh
+
+# Option 2 (Direct on gateway with a short-lived ARM access token or scoped onboarding SP):
+sudo ARC_ACCESS_TOKEN="<short-lived-arm-token>" ARC_TENANT_ID="<tenant>" \
+     ARC_SUBSCRIPTION_ID="<sub>" ARC_RESOURCE_GROUP="rg-edge-ztp" ARC_LOCATION="eastus2" \
      /usr/local/bin/onboard-arc-entra-ssh.sh
 ```
 
-Enable Entra ID SSH from your laptop (zero inbound port 22 required):
+Enable Entra ID SSH from your laptop (zero inbound port 22 required — `onboard-arc-entra-ssh.sh` already configures `azcmagent config set incomingconnections.ports 22`):
 
 ```bash
 az connectedmachine extension create \

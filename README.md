@@ -55,6 +55,7 @@ azure-edge-camera-onboarding-kit/
 │   │   ├── deploy-sandbox.sh            # Full Arc + AIO + Media Connector private sandbox
 │   │   ├── deploy-dps-fallback.sh       # IoT Hub + DPS TCP 443 fallback sandbox
 │   │   ├── register-tpm-enrollments.sh  # IT helper: bulk-import kitter TPM CSV into Azure DPS
+│   │   ├── bootstrap-arc-via-iothub.sh  # IT helper: push ephemeral Arc token over IoT Hub post-DPS
 │   │   ├── simulate-dps-gateway.py      # Zero-dependency DPS + IoT Hub TCP 443 simulator
 │   │   └── teardown-sandbox.sh          # Clean Resource Group deletion
 │   └── generate_diagrams.py             # Reproducible SVG diagram generator
