@@ -101,9 +101,120 @@ case "${ONBOARDING_MODE:-preflight-only}" in
     ;;
 
   dps)
-    log "ONBOARDING_MODE=dps. Gateway prepared for IoT Hub DPS enrollment over outbound TCP 443."
-    if [[ "${TPM_PRESENT}" == "yes" ]]; then
-      log "TPM 2.0 device detected (/dev/tpmrm0). Export the endorsement key with tpm2_readpublic for DPS TPM attestation."
+    log "ONBOARDING_MODE=dps. Configuring Azure IoT Edge (outbound TCP 443) with DPS attestation..."
+    if [[ -z "${DPS_ID_SCOPE:-}" ]]; then
+      log "ERROR: DPS_ID_SCOPE must be set in ${CONFIG_FILE} for ONBOARDING_MODE=dps."
+      exit 1
+    fi
+
+    # Install Microsoft Ubuntu 24.04 package repo, Moby engine (local log driver), and aziot-edge
+    if ! command -v iotedge >/dev/null 2>&1; then
+      log "Installing Microsoft Ubuntu 24.04 package repository, moby-engine, and aziot-edge..."
+      curl -fsSL https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb -o /tmp/packages-microsoft-prod.deb
+      dpkg -i /tmp/packages-microsoft-prod.deb
+      rm -f /tmp/packages-microsoft-prod.deb
+      apt-get update -qq
+      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq moby-engine aziot-edge
+
+      mkdir -p /etc/docker
+      if [[ ! -f /etc/docker/daemon.json ]]; then
+        printf '{\n  "log-driver": "local"\n}\n' > /etc/docker/daemon.json
+        systemctl restart docker || true
+      fi
+    fi
+
+    ATTEST_TYPE="${DPS_ATTESTATION_TYPE:-tpm}"
+    REG_ID="${DPS_REGISTRATION_ID:-}"
+
+    if [[ "${ATTEST_TYPE}" == "tpm" ]]; then
+      if [[ "${TPM_PRESENT}" != "yes" ]]; then
+        log "ERROR: DPS_ATTESTATION_TYPE=tpm requires /dev/tpmrm0 or /dev/tpm0."
+        exit 1
+      fi
+
+      # Grant aziottpm daemon access to hardware TPM (official Microsoft Learn udev rule)
+      cat <<'EOF' > /etc/udev/rules.d/tpmaccess.rules
+KERNEL=="tpm0", SUBSYSTEM=="tpm", OWNER="root", GROUP="aziottpm", MODE="0660"
+KERNEL=="tpmrm0", SUBSYSTEM=="tpmrm", OWNER="root", GROUP="aziottpm", MODE="0660"
+EOF
+      udevadm control --reload-rules || true
+      udevadm trigger --subsystem-match=tpm --subsystem-match=tpmrm || true
+
+      # Derive deterministic Registration ID from hardware TPM EK if not explicitly specified
+      if [[ -z "${REG_ID}" ]]; then
+        TMP_EK="$(mktemp)"
+        if ! tpm2_readpublic -Q -c 0x81010001 -o "${TMP_EK}" 2>/dev/null; then
+          tpm2_createek -c 0x81010001 -G rsa -u "${TMP_EK}" >/dev/null
+          tpm2_createprimary -Q -C o -c /tmp/srk.ctx >/dev/null
+          tpm2_evictcontrol -c /tmp/srk.ctx 0x81000001 >/dev/null
+          tpm2_flushcontext -t >/dev/null
+          rm -f /tmp/srk.ctx
+        fi
+        REG_ID="$(sha256sum -b "${TMP_EK}" | cut -d' ' -f1 | sed -e 's/[^[:alnum:]]//g')"
+        rm -f "${TMP_EK}"
+      fi
+
+      log "Writing /etc/aziot/config.toml (TPM 2.0 DPS attestation, UpstreamProtocol=MqttWs over TCP 443)..."
+      mkdir -p /etc/aziot
+      cat <<EOF > /etc/aziot/config.toml
+hostname = "$(hostname -f 2>/dev/null || hostname -s)"
+
+[provisioning]
+source = "dps"
+global_endpoint = "https://global.azure-devices-provisioning.net"
+id_scope = "${DPS_ID_SCOPE}"
+
+[provisioning.attestation]
+method = "tpm"
+registration_id = "${REG_ID}"
+
+[agent]
+name = "edgeAgent"
+type = "docker"
+
+[agent.env]
+"UpstreamProtocol" = "MqttWs"
+EOF
+    elif [[ "${ATTEST_TYPE}" == "symmetric-key" ]]; then
+      if [[ -z "${REG_ID}" || -z "${DPS_SYMMETRIC_KEY:-}" ]]; then
+        log "ERROR: DPS_REGISTRATION_ID and DPS_SYMMETRIC_KEY required for symmetric-key mode."
+        exit 1
+      fi
+      log "Writing /etc/aziot/config.toml (symmetric-key sandbox mode, UpstreamProtocol=MqttWs over TCP 443)..."
+      mkdir -p /etc/aziot
+      cat <<EOF > /etc/aziot/config.toml
+hostname = "$(hostname -f 2>/dev/null || hostname -s)"
+
+[provisioning]
+source = "dps"
+global_endpoint = "https://global.azure-devices-provisioning.net"
+id_scope = "${DPS_ID_SCOPE}"
+
+[provisioning.attestation]
+method = "symmetric_key"
+registration_id = "${REG_ID}"
+symmetric_key = { value = "${DPS_SYMMETRIC_KEY}" }
+
+[agent]
+name = "edgeAgent"
+type = "docker"
+
+[agent.env]
+"UpstreamProtocol" = "MqttWs"
+EOF
+    else
+      log "ERROR: Unsupported DPS_ATTESTATION_TYPE '${ATTEST_TYPE}' (expected 'tpm' or 'symmetric-key')."
+      exit 1
+    fi
+
+    chmod 600 /etc/aziot/config.toml
+    iotedge config apply -c /etc/aziot/config.toml
+    log "IoT Edge DPS provisioning applied (registration_id=${REG_ID}, attestation=${ATTEST_TYPE})."
+
+    # Optional: Also connect Azure Arc-enabled Servers for Entra ID SSH (keeps Puppet/existing CM intact)
+    if [[ "${ENABLE_ARC_ENTRA_SSH:-false}" == "true" && -x /usr/local/bin/onboard-arc-entra-ssh.sh ]]; then
+      log "ENABLE_ARC_ENTRA_SSH=true -> running Azure Arc onboarding..."
+      /usr/local/bin/onboard-arc-entra-ssh.sh || log "WARNING: Azure Arc onboarding failed; DPS/IoT Edge remains active."
     fi
     ;;
 

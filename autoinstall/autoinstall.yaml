@@ -70,6 +70,20 @@ autoinstall:
       fs.file-max = 100000
       EOF
     - mkdir -p /target/etc/edge-onboarding /target/usr/local/bin
+    # Copy bootstrap & preflight scripts from CIDATA USB (if present) into /usr/local/bin
+    - |
+      CIDATA_DEV="$(blkid -L CIDATA 2>/dev/null || true)"
+      if [ -n "${CIDATA_DEV}" ]; then
+        mkdir -p /mnt/cidata-copy
+        if mount -o ro "${CIDATA_DEV}" /mnt/cidata-copy; then
+          for f in first-boot-bootstrap.sh check-azure-egress.sh export-tpm-ek.sh onboard-arc-entra-ssh.sh; do
+            if [ -f "/mnt/cidata-copy/${f}" ]; then
+              install -m 755 "/mnt/cidata-copy/${f}" "/target/usr/local/bin/${f}"
+            fi
+          done
+          umount /mnt/cidata-copy || true
+        fi
+      fi
     - |
       cat <<'EOF' > /target/etc/systemd/system/edge-first-boot.service
       [Unit]

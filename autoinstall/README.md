@@ -16,8 +16,21 @@ Do **not** bake Wi-Fi passphrases, Azure service principal secrets, or per-devic
 3. Format a second small USB drive (or a second FAT32 partition) with volume label **`CIDATA`** and copy:
    - `autoinstall.yaml` renamed to **`user-data`** (after replacing the SHA-512 password hash and SSH public key)
    - An empty file named **`meta-data`**
-   - `first-boot-bootstrap.sh` and `../scripts/preflight/check-azure-egress.sh` if you want them copied during `late-commands`
+   - `first-boot-bootstrap.sh`, `../scripts/preflight/check-azure-egress.sh`, `../scripts/gateway/export-tpm-ek.sh`, and `../scripts/gateway/onboard-arc-entra-ssh.sh` — `late-commands` automatically copies them into `/usr/local/bin/` during unattended install.
 4. Boot the target x86 gateway in UEFI mode with both drives attached and append `autoinstall` to the GRUB kernel line (or bake `autoinstall ds=nocloud` into `grub.cfg` when repacking with `xorriso` for hands-free factory kitting).
+
+## Hardware TPM 2.0 Zero-Touch Kitting Flow (No Custom CA Required)
+
+1. **Kitter images gateway** with the secret-free `CIDATA` USB (Ubuntu 24.04 + `tpm2-tools` + UFW deny-all-inbound).
+2. **Kitter exports public TPM Endorsement Key** (zero secrets, no Azure access needed):
+   ```bash
+   sudo /usr/local/bin/export-tpm-ek.sh --csv ./tpm-kitting-manifest.csv
+   ```
+3. **IT bulk-imports the CSV into Azure DPS** remotely:
+   ```bash
+   RESOURCE_GROUP=rg-edge-camera-demo ./scripts/azure/register-tpm-enrollments.sh ./tpm-kitting-manifest.csv
+   ```
+4. **Site powers on gateway** on outbound-only `:443` Ethernet or Wi-Fi (with `ONBOARDING_MODE="dps"`, `DPS_ATTESTATION_TYPE="tpm"`, and `DPS_ID_SCOPE` set in `SITECONFIG:/site-config.env`). `first-boot-bootstrap.sh` installs `aziot-edge`, applies `/etc/udev/rules.d/tpmaccess.rules`, writes `/etc/aziot/config.toml` with `UpstreamProtocol = "MqttWs"` (outbound TCP 443), and optionally runs `onboard-arc-entra-ssh.sh` for Entra ID SSH while preserving existing config management (Puppet/Ansible).
 
 ## Hardware Verification Checklist (Physical Gateway)
 
