@@ -1,6 +1,8 @@
 # Do It Yourself in Your Own Environment
 
-Follow these five steps to reproduce **Zero-Touch Edge Gateway Provisioning (Ubuntu 24.04 + Hardware TPM 2.0 → Azure DPS + Optional Arc Entra SSH + Post-Cloud IP Camera)** in your own Azure subscription on real hardware (or a Hyper-V Gen 2 VM with virtual TPM enabled).
+Follow these five steps to reproduce **Zero-Touch Edge Gateway Provisioning (Ubuntu 24.04 + Hardware TPM 2.0 → Azure DPS + Pre-Baked `azcmagent` Entra SSH + Post-Cloud IP Camera)** in your own Azure subscription on real hardware (or a Hyper-V Gen 2 VM with virtual TPM enabled).
+
+![Interactive Device Twin Workbench](./screenshots/01-device-twin-workbench.png)
 
 ## Prerequisites (~5 min)
 
@@ -128,3 +130,11 @@ az ssh arc --resource-group rg-edge-ztp --name "<gateway-hostname>"
    ```bash
    RESOURCE_GROUP=rg-edge-ztp ./scripts/azure/teardown-sandbox.sh
    ```
+
+---
+
+## Alternative Track Notes
+
+- **No TPM 2.0 / Skipping DPS (Arc-Only):** Skip Steps 1 and 3 and onboard `azcmagent` directly using a short-lived Service Principal scoped **only** to the `Azure Connected Machine Onboarding` role on a staging/quarantine Resource Group (`ARC_SP_APP_ID` + `ARC_SP_SECRET` with `/usr/local/bin/onboard-arc-entra-ssh.sh`), then wipe the secret immediately after connect.
+- **Adding Azure IoT Operations + Media Connector (16 GB+ RAM gateways):** Run `RESOURCE_GROUP=rg-edge-ztp LOCATION=eastus2 ./scripts/azure/deploy-sandbox.sh` to deploy the full K3s + Arc-enabled Kubernetes + AIO + `Microsoft.Media` connector stack with the synthetic `MediaMTX` RTSP camera, then update the ADR asset endpoint to your physical camera's local LAN RTSP URL.
+- **Troubleshooting `az ssh arc` password prompt:** Omit `--local-user` when using Microsoft Entra ID SSH (`az ssh arc -g <rg> -n <hostname>`), confirm the `AADSSHLoginForLinux` extension is `Succeeded`, and verify you have the `Virtual Machine Administrator Login` (or `User Login`) RBAC role assigned on the Arc machine.

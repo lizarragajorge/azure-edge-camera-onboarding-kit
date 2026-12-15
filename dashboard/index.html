@@ -1324,7 +1324,7 @@ RESOURCE_GROUP=rg-edge-ztp ./scripts/azure/teardown-sandbox.sh</pre>
         $("#gw-badge-svg").textContent = sim.event === "vpn-expire" ? "RECOVERED" : badges[s];
         $("#gw-badge-svg").setAttribute("fill", s >= 3 ? "var(--cp-success)" : (s >= 1 ? "var(--cp-accent)" : "var(--cp-text-muted)"));
 
-        $("#layer-os-txt").textContent = s >= 1 ? "OS: Ubuntu 24.04 · azcmagent baked" : "OS: (empty amd64 SSD)";
+        $("#layer-os-txt").textContent = s >= 1 ? "OS: Ubuntu 24.04 · azcmagent" : "OS: (empty amd64 SSD)";
         $("#layer-os-txt").setAttribute("fill", s >= 1 ? "var(--cp-text)" : "var(--cp-text-muted)");
 
         $("#layer-net-txt").textContent = s >= 3 ? "Net: Outbound :443 + Per-Dev VPN" : (s >= 2 ? "Net: Site Wi-Fi · outbound :443" : "Net: waiting for outbound :443");

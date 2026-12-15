@@ -4,6 +4,14 @@ A reusable, zero-touch reference kit for onboarding **industrial x86 edge gatewa
 
 ---
 
+## Interactive Device Twin Lab (Hands-On Walkthrough)
+
+![Interactive Zero-Touch Device Twin Workbench](./docs/screenshots/01-device-twin-workbench.png)
+
+Open [`dashboard/index.html`](./dashboard/index.html) directly in a browser (or run `python3 dashboard/server.py` for a live localhost Azure CLI feed at `http://127.0.0.1:8787`) to drop into the **USB Staging Kit**, **Edge Gateway Twin**, **IP Camera Twin**, and **Azure Cloud Twin**, simulate **offline VPN cert expiry** and **cold power-cycles**, and copy every step from the built-in [**Do It Yourself Guide**](./docs/do-it-yourself-guide.md).
+
+---
+
 ## Reference Architecture
 
 ![Industrial Edge Gateway & IP Camera Onboarding Architecture](./docs/diagrams/01-edge-camera-architecture.png)
